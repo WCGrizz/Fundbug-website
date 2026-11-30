@@ -39,7 +39,7 @@ const TOURS = {
   ],
   matches: [
     {el: '#subnav .sub-box', title: 'Fits You And All Funders', text: 'Fits You shows what fits your organization. All Funders shows everything FundBug knows, with the reason for any that may not fit.'},
-    {el: '#page-matches .toolbar', title: 'Narrow It Down', text: 'Search by name, or show only funders or only programs, or one kind of source.'},
+    {el: '#page-matches .toolbar', title: 'Search And Filter', text: 'Search by name, or show only funders or only programs, or one kind of source.'},
     {el: '#mList .m', title: 'A Card', text: 'Its name, how much it gives in your county, its typical grant and how to apply, and one line on why it may fit. Open it for everything else.'},
     {el: '#mList .m .m-actions', title: 'Save, Hide Or Open', text: 'Save puts it in your Tracker. Hide takes it out of your Library for good. Open shows its full page.'},
     {el: '.top-search', title: 'Find A Funder', text: 'Know a name? Type it here from any page.'},

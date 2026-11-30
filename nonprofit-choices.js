@@ -5,7 +5,7 @@
 // ── CHOICE HELPERS START (no page state; nonprofit-signup.test.js and nonprofit-portal.test.js run them in node) ──
 // Subjects in plain words (Oct 16 2026; Will, Oct 8: a plain-language picker in our own wording, each category
 // standing for subject codes, with the IRS record's subject as a first guess). The first SHOWN_CATS are shown
-// by default (Will, Oct 19: about 12 broad choices); every one is under Narrow It Down and in the search.
+// by default (Will, Oct 19: about 12 broad choices); every one is under Be More Specific and in the search.
 const CATS = [
   {label: 'Arts And Culture', codes: ['SA000000']},
   {label: 'Education', codes: ['SB000000']},
@@ -27,7 +27,7 @@ const CATS = [
   {label: 'Social Sciences', codes: ['SG000000']},
 ];
 const SHOWN_CATS = 12;
-// The broad choices shown by default for the other two (the same codes as always; the rest behind Narrow It Down).
+// The broad choices shown by default for the other two (the same codes as always; the rest behind Be More Specific).
 const BROAD = {
   populations: ['PA010000', 'PA020300', 'PD010000', 'PG030000', 'PH010000', 'PC040000', 'PG010000', 'PE030000',
                 'PE050000', 'PC010000', 'PJ070000', 'PG090000', 'PJ100000'],
@@ -79,16 +79,44 @@ function addSuggestions(current, items, offered) {
   }
   return out;
 }
-// Narrow It Down: each broad choice with the narrower terms inside it.
+// Faith Communities (Nov 30 2026, Will: "look at the top 20 religions in the United States and include those, as well
+// as a button that is for other"): the largest US traditions, each on its own taxonomy code (Baptists and the other
+// denominations are a level below what the terms list offers; saving accepts any real code), in place of the
+// taxonomy's own religion terms scattered through More Choices (Confucists and Shintos among them; still found by
+// search). Another Faith is the religious groups term itself.
+const FAITHS = [
+  {code: 'PF010200', label: 'Catholic'}, {code: 'PF010500', label: 'Evangelical Protestant'},
+  {code: 'PF010100', label: 'Mainline Protestant'}, {code: 'PF010101', label: 'Baptist'},
+  {code: 'PF010104', label: 'Methodist'}, {code: 'PF010103', label: 'Lutheran'},
+  {code: 'PF010105', label: 'Presbyterian'}, {code: 'PF010102', label: 'Episcopal Or Anglican'},
+  {code: 'PF010300', label: 'Orthodox Christian'}, {code: 'PF010400', label: 'Latter-day Saints'},
+  {code: 'PF010000', label: 'Christian, Any Tradition'}, {code: 'PF020000', label: 'Jewish'},
+  {code: 'PF030000', label: 'Muslim'}, {code: 'PF060000', label: 'Buddhist'}, {code: 'PF040000', label: 'Hindu'},
+  {code: 'PF050000', label: 'Sikh'}, {code: 'PF090000', label: "Baha'i"},
+  {code: 'PF120000', label: 'Native American And Indigenous Traditions'}, {code: 'PF100000', label: 'Interfaith'},
+  {code: 'PF110000', label: 'Secular Or Humanist'}, {code: 'PF000000', label: 'Another Faith'},
+];
+const isFaith = code => /^PF/.test(code || '');
+// Who You Serve's terms with the Faith Communities in their words: a term the list names takes its label, one the
+// terms list does not carry is added.
+function withFaiths(terms) {
+  const out = (terms || []).map(t => { const f = FAITHS.find(x => x.code === t.code); return f ? {...t, label: f.label} : t; });
+  for (const f of FAITHS) if (!out.some(t => t.code === f.code)) out.push({code: f.code, label: f.label, tier: 2, parent: 'PF000000', definition: ''});
+  return out;
+}
+// Be More Specific (Nov 30 2026, Will; it was "Narrow It Down"): each broad choice with the narrower terms inside it.
 function narrowGroups(field, terms) {
   if (field === 'subjects')
     return CATS.map((c, i) => ({cat: i, label: c.label, kids: terms.filter(t => t.tier === 2 && (c.codes.includes(t.parent) || c.codes.includes(t.code)))}));
+  const faiths = field === 'populations' ? FAITHS.map(f => terms.find(t => t.code === f.code)).filter(Boolean) : [];
+  if (faiths.length) terms = terms.filter(t => !isFaith(t.code));
   const tops = terms.filter(t => t.tier === 1), topCodes = new Set(tops.map(t => t.code));
   const all = tops.map(t => ({code: t.code, label: t.label, kids: terms.filter(k => k.tier === 2 && k.parent === t.code)}));
   // A broad choice with nothing narrower inside it goes in one box at the end, not a box of its own.
   const groups = all.filter(g => g.kids.length), alone = all.filter(g => !g.kids.length);
   const loose = terms.filter(k => k.tier === 2 && !topCodes.has(k.parent));
   const rest = alone.map(g => tops.find(t => t.code === g.code)).concat(loose);
+  if (faiths.length) groups.push({code: null, label: 'Faith Communities', kids: faiths});
   if (rest.length) groups.push({code: null, label: 'More Choices', kids: rest});
   return groups;
 }
@@ -179,7 +207,13 @@ let suggested = {subjects: [], populations: [], funding_purposes: []}, narrowOpe
 const SEARCH_HINT = {subjects: 'Search, for example theater or food', populations: 'Search, for example veterans or seniors',
                      funding_purposes: 'Search, for example equipment or staff'};
 const FIELD_TITLE = {subjects: 'Subjects', populations: 'Who You Serve', funding_purposes: 'What You Need Funding For'};
-function termsOf(field) { return (TERMS && TERMS[field]) || []; }
+let faithFrom = null, faithTerms = [];
+function termsOf(field) {
+  const t = (TERMS && TERMS[field]) || [];
+  if (field !== 'populations') return t;
+  if (faithFrom !== t) { faithFrom = t; faithTerms = withFaiths(t); }
+  return faithTerms;
+}
 function termOf(field, code) { return termsOf(field).find(t => t.code === code); }
 function subjectTerm(code) { return termOf('subjects', code); }
 function inCat(code, cat) {
@@ -220,7 +254,7 @@ function buildPicker(field) {
   const box = document.getElementById('pk-' + field);
   box.innerHTML = `<input type="search" class="search" id="q-${field}" placeholder="${SEARCH_HINT[field]}" aria-label="Search ${FIELD_TITLE[field]}" autocomplete="off">
     <div id="sg-${field}" hidden></div><div id="rs-${field}" hidden></div><div id="bd-${field}"></div>
-    <button type="button" class="linkbtn" data-narrow="1" id="nb-${field}" aria-expanded="false">Narrow It Down</button>
+    <button type="button" class="linkbtn" data-narrow="1" id="nb-${field}" aria-expanded="false">Be More Specific</button>
     <div id="fl-${field}" hidden></div><p class="picked" id="pp-${field}"></p>`;
   box.addEventListener('click', e => {
     const b = e.target.closest('button');
@@ -254,7 +288,7 @@ function drawPicker(field) {
       : BROAD[field].map(c => termOf(field, c)).filter(Boolean).map(t => pill(field, t, 'cat')).join('')}</div>`;
     bd.hidden = false;
     nb.hidden = false;
-    nb.textContent = narrowOpen[field] ? 'Hide The Narrower Choices' : 'Narrow It Down';
+    nb.textContent = narrowOpen[field] ? 'Show Fewer Choices' : 'Be More Specific';
     nb.setAttribute('aria-expanded', narrowOpen[field] ? 'true' : 'false');
     if (narrowOpen[field]) {
       fl.innerHTML = narrowGroups(field, terms).map(g => groupHtml(field, g)).join('');

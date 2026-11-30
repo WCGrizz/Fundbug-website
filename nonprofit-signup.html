@@ -207,7 +207,7 @@ textarea:focus{border-color:var(--green);background:var(--white)}
         <button type="button" class="pill mode" data-mode="national" aria-pressed="false" onclick="pickMode('national')">Nationwide</button>
       </div>
       <div id="w-county">
-        <p class="lead">Tick every county you serve, beyond your own address.</p>
+        <p class="lead">Tick every county you serve, including your own.</p>
         <div class="row"><div><label for="areaState">State</label><select id="areaState" onchange="drawCounties()"></select></div></div>
         <div class="counties" id="countyBox"></div>
       </div>
@@ -272,7 +272,7 @@ textarea:focus{border-color:var(--green);background:var(--white)}
       <div class="row">
         <div><label for="ref">Referral Code (Optional)</label><input id="ref" autocomplete="off"></div>
       </div>
-      <label class="chk"><input type="checkbox" id="adult" required> I am 18 or older and agree to the <a href="/terms" target="_blank">terms</a> and <a href="/privacy" target="_blank">privacy policy</a>.</label>
+      <label class="chk"><input type="checkbox" id="adult" required><span>I am 18 or older and agree to the <a href="/terms" target="_blank">terms</a> and <a href="/privacy" target="_blank">privacy policy</a>.</span></label>
       <div class="err" id="err"></div>
       <button class="btn" id="go" type="submit">Start My Free Trial</button>
     </div>

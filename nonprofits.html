@@ -308,6 +308,10 @@ footer { background: var(--ink); border-top: 1px solid rgba(255,255,255,.08); pa
   .fp-body { padding: 12px 10px 6px; }
   .line { padding: 12px 12px; }
   .gp-tile b { font-size: 20px; }
+  /* Nov 30 2026 (Will, on his phone: "the text runs over and looks wrong"): the line above the bar, which repeats the
+     tiles, is left out, and a row's pending amount takes its own line so its name stays whole. */
+  .fp-top { display: none; }
+  .fp-fig small { display: block; }
 }
 </style>
 </head>
@@ -330,7 +334,7 @@ footer { background: var(--ink); border-top: 1px solid rgba(255,255,255,.08); pa
     <li class="wide"><a href="#faq">FAQ</a></li>
     <li class="wide"><a href="/about">About</a></li>
     <li><a href="/nonprofit-portal">Sign In</a></li>
-    <li class="wide"><a class="btn-primary is-closed" data-trial="/nonprofit-signup" aria-disabled="true">Signup Opens Soon</a></li>
+    <li class="wide"><a class="btn-primary" data-trial="/nonprofit-signup" href="/nonprofit-signup">Start Your Free Trial</a></li>
   </ul>
   <button class="nav-hamburger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu" onclick="toggleMenu()">
     <span></span><span></span><span></span>
@@ -343,7 +347,7 @@ footer { background: var(--ink); border-top: 1px solid rgba(255,255,255,.08); pa
     <a href="/about" onclick="closeMenu()">About</a>
     <a href="/nonprofit-portal" onclick="closeMenu()">Sign In</a>
     <a href="/" onclick="closeMenu()">For Businesses</a>
-    <a class="btn-primary is-closed mobile-menu-cta" data-trial="/nonprofit-signup" aria-disabled="true">Signup Opens Soon</a>
+    <a class="btn-primary mobile-menu-cta" data-trial="/nonprofit-signup" href="/nonprofit-signup">Start Your Free Trial</a>
   </div>
 </nav>
 
@@ -369,8 +373,8 @@ footer { background: var(--ink); border-top: 1px solid rgba(255,255,255,.08); pa
         <li><strong>Why it fits, in plain words,</strong> from the funder's own guidelines and your organization's profile.</li>
         <li><strong>Funder pages built from tax filings:</strong> what a foundation gives organizations it has not funded before, and how much of its giving stays in your county.</li>
       </ul>
-      <a class="btn-primary is-closed" data-trial="/nonprofit-signup" aria-disabled="true">Signup Opens Soon</a>
-      <p class="closed-note" data-closed-note>FundBug for nonprofits is not open to new signups yet. Check back soon.</p>
+      <a class="btn-primary" data-trial="/nonprofit-signup" href="/nonprofit-signup">Start Your Free Trial</a>
+      <p class="closed-note" data-closed-note hidden>FundBug for nonprofits is not open to new signups yet. Check back soon.</p>
       <p class="hero-price">14 days free, then $45 a month or $450 a year.</p>
     </div>
     <!-- The sample digest beside the headline is off for now (Will, Oct 15 2026: he did not like how it looked at
@@ -507,8 +511,8 @@ footer { background: var(--ink); border-top: 1px solid rgba(255,255,255,.08); pa
             <h3 class="group-head">Its Giving</h3>
             <div class="line"><h5>At A Glance</h5>
               <div class="gp-tiles">
-                <div class="gp-tile"><b>$7,500</b><span>median grant, 2022 to 2024</span></div>
-                <div class="gp-tile"><b>46</b><span>grants, 2022 to 2024</span></div>
+                <div class="gp-tile"><b>$7,500</b><span>median grant since 2022</span></div>
+                <div class="gp-tile"><b>46</b><span>grants since 2022</span></div>
                 <div class="gp-tile"><b>35%</b><span>to first-time grantees</span></div>
                 <div class="gp-tile"><b>$160K</b><span>given in 2024</span></div>
               </div>
@@ -604,9 +608,9 @@ Deadlines: March 1 and September 1 (as filed for 2024)</p>
           <div class="line">
 <div class="gp-tiles">
       <div class="gp-tile"><b>$450,000</b><span>goal for FY2027</span></div>
-      <div class="gp-tile"><b>$181,750</b><span>secured (40% of goal)</span></div>
-      <div class="gp-tile"><b>$15,000</b><span>pending (3% of goal)</span></div>
-      <div class="gp-tile"><b>$268,250</b><span>still to raise (60% of goal)</span></div>
+      <div class="gp-tile"><b>$181,750</b><span>secured (40%)</span></div>
+      <div class="gp-tile"><b>$15,000</b><span>pending (3%)</span></div>
+      <div class="gp-tile"><b>$268,250</b><span>still to raise (60%)</span></div>
     </div>
 <div class="fp-stack" role="img" aria-label="A sample capital stack for FY2027: $181,750 secured of $450,000"><div class="fp-top"><span>$181,750 secured (40%), $15,000 pending (3%)</span><span>Goal $450,000</span></div><div class="fp-bar"><i class="fp-seg" style="width:12.89%;background:#7ab870" title="Earned Revenue: $58,000 secured, $0 pending, $90,000 planned"></i><i class="fp-seg" style="width:2.78%;background:#2f5d7c" title="Government Grants: $12,500 secured, $0 pending, $45,000 planned"></i><i class="fp-seg" style="width:14.44%;background:#3d7a38" title="Foundation Grants: $65,000 secured, $0 pending, $170,000 planned"></i><i class="fp-seg" style="width:3.33%;background:#7a5c99" title="Corporate Giving: $15,000 secured, $0 pending, $35,000 planned"></i><i class="fp-seg" style="width:4.94%;background:#a8643a" title="Individual Donors: $22,250 secured, $15,000 pending, $70,000 planned"></i><i class="fp-seg" style="width:2.00%;background:#b8901c" title="Events: $9,000 secured, $0 pending, $30,000 planned"></i><i class="fp-seg fp-pending" style="width:3.33%;--c:#a8643a" title="Individual Donors: $22,250 secured, $15,000 pending, $70,000 planned"></i></div><div class="fp-rows"><div class="fp-band" data-key="earned" title="Earned Revenue: $58,000 secured, $0 pending, $90,000 planned"><span class="fp-name"><i class="fp-dot" style="background:#7ab870"></i>Earned Revenue</span><span class="fp-rowbar"><i style="width:64.4%;background:#7ab870"></i></span><span class="fp-fig">$58K of $90K <b>64%</b></span></div><div class="fp-band" data-key="government" title="Government Grants: $12,500 secured, $0 pending, $45,000 planned"><span class="fp-name"><i class="fp-dot" style="background:#2f5d7c"></i>Government Grants</span><span class="fp-rowbar"><i style="width:27.8%;background:#2f5d7c"></i></span><span class="fp-fig">$13K of $45K <b>28%</b></span></div><div class="fp-band" data-key="foundation" title="Foundation Grants: $65,000 secured, $0 pending, $170,000 planned"><span class="fp-name"><i class="fp-dot" style="background:#3d7a38"></i>Foundation Grants</span><span class="fp-rowbar"><i style="width:38.2%;background:#3d7a38"></i></span><span class="fp-fig">$65K of $170K <b>38%</b></span></div><div class="fp-band" data-key="corporate" title="Corporate Giving: $15,000 secured, $0 pending, $35,000 planned"><span class="fp-name"><i class="fp-dot" style="background:#7a5c99"></i>Corporate Giving</span><span class="fp-rowbar"><i style="width:42.9%;background:#7a5c99"></i></span><span class="fp-fig">$15K of $35K <b>43%</b></span></div><div class="fp-band" data-key="individual" title="Individual Donors: $22,250 secured, $15,000 pending, $70,000 planned"><span class="fp-name"><i class="fp-dot" style="background:#a8643a"></i>Individual Donors</span><span class="fp-rowbar"><i style="width:31.8%;background:#a8643a"></i><i class="fp-pending" style="width:21.4%;--c:#a8643a"></i></span><span class="fp-fig">$22K of $70K <b>32%</b> <small>+$15K pending</small></span></div><div class="fp-band" data-key="events" title="Events: $9,000 secured, $0 pending, $30,000 planned"><span class="fp-name"><i class="fp-dot" style="background:#b8901c"></i>Events</span><span class="fp-rowbar"><i style="width:30.0%;background:#b8901c"></i></span><span class="fp-fig">$9K of $30K <b>30%</b></span></div><div class="fp-band" data-key="other" title="Other: $0 secured, $0 pending, $10,000 planned"><span class="fp-name"><i class="fp-dot" style="background:#8a8577"></i>Other</span><span class="fp-rowbar"><i style="width:0.0%;background:#8a8577"></i></span><span class="fp-fig">$0 of $10K <b>0%</b></span></div></div></div>
           </div>
@@ -648,8 +652,8 @@ Deadlines: March 1 and September 1 (as filed for 2024)</p>
 <section class="how-section apply-section" id="apply">
   <div class="section-inner">
     <div class="section-eyebrow">Applying</div>
-    <h2 class="section-title">From Match To Submitted</h2>
-    <p class="section-subtitle">When a funder fits, FundBug helps you get the application ready.</p>
+    <h2 class="section-title">Write Applications Faster</h2>
+    <p class="section-subtitle">When a funder fits, FundBug shows you what it asks for and drafts your first answers from your Organization Profile, so you start with something to edit, not a blank page.</p>
     <div class="how-grid">
       <div>
         <div class="step-num">01</div>
@@ -694,7 +698,7 @@ Deadlines: March 1 and September 1 (as filed for 2024)</p>
         <li>Your whole team on one account</li>
         <li>Not A Fit, with reasons, so matches improve</li>
       </ul>
-      <a class="btn-primary is-closed" data-trial="/nonprofit-signup?plan=monthly" aria-disabled="true">Signup Opens Soon</a>
+      <a class="btn-primary" data-trial="/nonprofit-signup?plan=monthly" href="/nonprofit-signup?plan=monthly">Start Your Free Trial</a>
       <div class="pricing-trial">14-day free trial</div>
     </div>
     <div class="pricing-card featured">
@@ -706,7 +710,7 @@ Deadlines: March 1 and September 1 (as filed for 2024)</p>
         <li>Everything in the monthly plan</li>
         <li>Two months free compared with paying monthly</li>
       </ul>
-      <a class="btn-primary is-closed" data-trial="/nonprofit-signup?plan=annual" aria-disabled="true">Signup Opens Soon</a>
+      <a class="btn-primary" data-trial="/nonprofit-signup?plan=annual" href="/nonprofit-signup?plan=annual">Start Your Free Trial</a>
       <div class="pricing-trial">14-day free trial</div>
     </div>
   </div>
@@ -766,8 +770,8 @@ Deadlines: March 1 and September 1 (as filed for 2024)</p>
 <section class="cta-section">
   <h2>Find The Funders That Fit Your Work</h2>
   <p>14 days free, then $45 a month or $450 a year.</p>
-  <a class="btn-primary is-closed" data-trial="/nonprofit-signup" aria-disabled="true">Signup Opens Soon</a>
-  <p class="closed-note" data-closed-note style="margin:12px auto 0">FundBug for nonprofits is not open to new signups yet. Check back soon.</p>
+  <a class="btn-primary" data-trial="/nonprofit-signup" href="/nonprofit-signup">Start Your Free Trial</a>
+  <p class="closed-note" data-closed-note hidden style="margin:12px auto 0">FundBug for nonprofits is not open to new signups yet. Check back soon.</p>
 </section>
 
 <footer>
@@ -802,11 +806,10 @@ Deadlines: March 1 and September 1 (as filed for 2024)</p>
 </footer>
 
 <script>
-/* Signup gating (Oct 15 2026). Every trial button starts closed in the HTML
-   (no href, "Signup Opens Soon"); only a clear {"open": true} from
-   /api/nonprofit/signup-status turns them into links to the signup form. A
-   failed, slow or unreadable call leaves them closed. A referral code or a
-   source on this page's URL is carried to the signup form, which reads both. */
+/* Signup gating (Oct 15 2026; Nov 30 2026, Will: "Website homepage still says nonprofit signup isn't open"). Signup is
+   open, so every trial button is a link in the HTML itself: a slow or failed status call, or a reader that runs no
+   script, no longer sees "Signup Opens Soon". Only a clear {"open": false} from /api/nonprofit/signup-status closes
+   them again. A referral code or a source on this page's URL is carried to the signup form, which reads both. */
 (function () {
   var API = 'https://fundbug-production.up.railway.app';
   var carry = new URLSearchParams();
@@ -815,26 +818,28 @@ Deadlines: March 1 and September 1 (as filed for 2024)</p>
     var v = (here.get(k) || '').trim();
     if (/^[A-Za-z0-9_.-]{1,60}$/.test(v)) carry.set(k, v);
   });
+  var extra = carry.toString();
+  if (extra) document.querySelectorAll('[data-trial]').forEach(function (el) {
+    var href = el.getAttribute('data-trial');
+    el.setAttribute('href', href + (href.indexOf('?') >= 0 ? '&' : '?') + extra);
+  });
 
-  function enable() {
+  function close() {
     document.querySelectorAll('[data-trial]').forEach(function (el) {
-      var href = el.getAttribute('data-trial');
-      var extra = carry.toString();
-      if (extra) href += (href.indexOf('?') >= 0 ? '&' : '?') + extra;
-      el.setAttribute('href', href);
-      el.removeAttribute('aria-disabled');
-      el.classList.remove('is-closed');
-      el.textContent = 'Start Your Free Trial';
+      el.removeAttribute('href');
+      el.setAttribute('aria-disabled', 'true');
+      el.classList.add('is-closed');
+      el.textContent = 'Signup Opens Soon';
     });
-    document.querySelectorAll('[data-closed-note]').forEach(function (n) { n.hidden = true; });
+    document.querySelectorAll('[data-closed-note]').forEach(function (n) { n.hidden = false; });
   }
 
   var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
   var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 8000) : null;
   fetch(API + '/api/nonprofit/signup-status', ctrl ? { signal: ctrl.signal } : {})
     .then(function (r) { if (!r.ok) throw new Error('status ' + r.status); return r.json(); })
-    .then(function (d) { if (d && d.open === true) enable(); })
-    .catch(function () { /* closed state stands */ })
+    .then(function (d) { if (d && d.open === false) close(); })
+    .catch(function () { /* open state stands */ })
     .then(function () { if (timer) clearTimeout(timer); });
 })();
 </script>
