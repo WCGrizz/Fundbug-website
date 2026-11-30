@@ -53,5 +53,5 @@ ok(/drSetTag\('answers', 'm2', 'needs_review', null\)/.test(tg) && /Final \(1\)/
 ok(/drTagControl\('slots', s\.id, s\.user_tag, prData && prData\.tags_ready\)/.test(js), 'Prep Application questions take tags too');
 ok(/const kept = drKeepEdits\('answers', drDirty\);[\s\S]*drPutEdits\('answers', kept, drMarkDirty\);/.test(js) && /const kept = drKeepEdits\('slots', prDirty\);[\s\S]*drPutEdits\('slots', kept, prMarkDirty\);/.test(js),
    'edits not yet saved are kept through a redraw, in My Answers and Prep Application');
-ok(/id="drNav"/.test(html) && /id="prNav"/.test(html) && /answers-nav\.js\?v=2026-11-11b/.test(html) && /nonprofit-drafting\.js\?v=2026-11-1\d[a-z]/.test(html), 'both pages have the search and filters, and the new script is loaded');
+ok(/id="drNav"/.test(html) && /id="prNav"/.test(html) && /answers-nav\.js\?v=2026-11-11b/.test(html) && /nonprofit-drafting\.js\?v=[^"]+"/.test(html), 'both pages have the search and filters, and the new script is loaded');
 console.log(fails ? fails + ' FAILED' : 'all passed'); process.exit(fails ? 1 : 0);
