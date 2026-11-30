@@ -2854,9 +2854,43 @@ function addressCase(t) {
     .replace(/\b([A-Z][a-z])(,?\s+\d{5})/g, (m, c, z) => STATE_CODES.has(c.toUpperCase()) ? c.toUpperCase() + z : m)
     .replace(/\b(Po|Ste|Nw|Ne|Sw|Se)\b/g, m => m.toUpperCase());
 }
+// A filing's answers as they may be shown (Nov 30 2026, the portal review: How To Apply printed "NONE", "N/A", "SEE
+// ATTACHED", "STATEMENT 24", "CONSULT ABOVE"). Copies of np_digest_rules.filing_said and deadline_said; both are tested
+// on filing_said_cases.json (a copy of fundbug/tests/filing_said_cases.json; keep them the same).
+const FILING_EMPTY_RE = /^\s*(?:(?:none(?:\s+specified)?|n\/?a|n\.a\.|not\s+applicable(?:\s+at\s+this\s+time)?|nil|no|unknown|consult\s+above|(?:not\s+yet|to\s+be)\s+determined|as\s+prescribed\s+by\s+the\s+board|statement\s+\d+|see\s+(?:the\s+)?(?:statement|stmt|attached|attachment|footnotes?|schedule|part|line|page|pages|below|above|general\s+explanation|application)\b[^\n]{0,60}?)[\s.,;]*)+$/i;
+const FILING_NONE_RE = /^\s*(?:none|no|nil|no deadlines?|none set|no set deadlines?|no specific deadlines?)\s*\.?\s*$/i;
+const FILING_SILENT_RE = /^\s*(?:n\/?a|n\.a\.|not applicable|unknown|see\s+(?:the\s+)?(?:statement|stmt|attached|attachment|footnotes?|schedule|part|line|page|pages|below|above)\b[^\n]{0,60})\s*\.?\s*$/i;
+const A_DATE_RE = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+\d|\b\d{1,2}\/\d{1,2}\b|\b(spring|summer|fall|autumn|winter|quarterly|annually|monthly|rolling)\b|\b20\d\d\b/i;
+function filingSaid(t) {
+  t = String(t || '').trim();
+  return !t || (FILING_EMPTY_RE.test(t) && !A_DATE_RE.test(t) && !/www\.|https?:\/\/|\.(?:org|com|net)\b/i.test(t)) ? '' : t;
+}
+function deadlineSaid(t) {
+  t = String(t || '');
+  if (FILING_NONE_RE.test(t)) return 'No set deadline';
+  if (FILING_SILENT_RE.test(t) && !A_DATE_RE.test(t)) return '';
+  return t;
+}
 // A website section's text, readable (Oct 28 2026): images out, a line that is only a link out, other links as links.
+// A site's own furniture, not its words (Nov 30 2026, the portal review): cookie banners (nine on Sloan's page), a
+// form's "Oops! Something went wrong" and "Your Name (required)", a slider's "Go to slide 1", "Skip to" links.
+const SITE_JUNK_RE = /\b(?:we use cookies|uses cookies|accept (?:all )?cookies|cookies? (?:policy|settings|preferences)|accept cookies from)\b|oops!? something went wrong|thank you!? your submission has been received|\byour (?:name|e-?mail|phone|message)\s*\(required\)|^\s*(?:go to slide \d+|previous slide|next slide|skip to (?:main )?content|skip to navigation)\s*$/i;
+// Markdown's marks, not words (Nov 30 2026: "**Please note:**_Our two funds..._", "### How To Apply", a table's pipes).
+function plainMarks(t) {
+  // "**Please note:**_Our two funds" reads "Please note: Our two funds".
+  return String(t || '').replace(/\*{2,}/g, '').replace(/(^|[\s(\[:;,.!?])_{1,2}(?=\S)/g, '$1').replace(/(\S)_{1,2}(?=[\s).,;:!?\]]|$)/g, '$1')
+    .replace(/([a-z]):(?=[A-Z])/g, '$1: ');
+}
+const H = '\u0001';
 function cleanSectionHtml(text, keepShort) {
-  let lines = String(text || '').split('\n').map(l => l.replace(/!\[[^\]]*\]\([^)]*\)/g, '').trimEnd());
+  let lines = String(text || '').split('\n').map(l => l.replace(/!\[[^\]]*\]\([^)]*\)/g, '').trimEnd())
+    // A heading keeps its place, in bold (H marks it); a table's row is a bullet line, "Label: value" read together.
+    .map(l => l.replace(/^\s*#{1,6}\s+/, H).replace(/^\s*\[?\s*skip to next table\s*\]?(?:\([^)]*\))?\s*\|\s*/i, '• ')
+      .replace(/\[?\s*\bskip to next table\b\s*\]?(?:\([^)]*\))?\s*\|?/gi, ''))
+    .filter(l => !/^\s*\|?(?:\s*:?-{3,}:?\s*\|)+\s*:?-*\s*$/.test(l) && !SITE_JUNK_RE.test(l) && l.replace(H, '').trim())
+    .map(l => { if ((l.match(/\|/g) || []).length < 2 || /\]\([^)]*\|/.test(l)) return /^\s*\||\|\s*$/.test(l) ? '• ' + l.replace(/^\s*\|\s*/, '').replace(/\s*\|\s*$/, '') : l;
+      const cells = l.split('|').map(c => c.trim()).filter(Boolean);
+      return cells.length ? '• ' + cells.reduce((acc, c) => acc ? acc + (/:$/.test(acc) ? ' ' : ' · ') + c : c, '') : ''; });
   // A menu trail split over short bullet lines ("* Home", "* Grants & Scholarships", ...): a run of three or more
   // starting at "Home" is out.
   const isCrumb = l => /^\s*[*•-]\s+(\[[^\]]+\]\([^)]*\)|[^.!?:;]{1,40})\s*$/.test(l) && l.replace(/\([^)]*\)/g, '').trim().split(/\s+/).length <= 6;
@@ -2871,10 +2905,12 @@ function cleanSectionHtml(text, keepShort) {
     .filter(l => l.trim() && !/^\s*\[[^\]]+\]\([^)]+\)\s*$/.test(l) && !/^\s*\*\s+[^*]{1,40}(\s+\*\s+[^*]{1,40}){2,}\s*$/.test(l))
     .map(l => l.replace(/(\s+\*\s+[^*.]{1,40}){3,}\s*$/, ''));
   const long = kept.filter(l => l.trim().split(/\s+/).length > 3).length;
-  return kept.filter(l => keepShort || !long || l.trim().split(/\s+/).length > 3 || /^\s*[-*•\d]/.test(l) || /[.:;!?]$/.test(l.trim()))
-    .map(l => { const parts = []; let last = 0; const re = /\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g; let m;
-      while ((m = re.exec(l))) { parts.push(escHtml(filingCase(l.slice(last, m.index))), `<a href="${escHtml(m[2])}" target="_blank" rel="noopener">${escHtml(m[1])}</a>`); last = re.lastIndex; }
-      parts.push(escHtml(filingCase(l.slice(last)))); return parts.join(''); }).join('\n');
+  return kept.filter(l => keepShort || !long || l.startsWith(H) || l.trim().split(/\s+/).length > 3 || /^\s*[-*•\d]/.test(l) || /[.:;!?]$/.test(l.trim()))
+    // A link may carry a title ("[Acadia Center](http://acadiacenter.org/ "External project link")").
+    .map(l => { const parts = []; let last = 0; const re = /\[([^\]]+)\]\((https?:\/\/[^)\s]+)(?:\s+"[^"]*")?\)/g; let m;
+      while ((m = re.exec(l))) { parts.push(escHtml(filingCase(plainMarks(l.slice(last, m.index)))), `<a href="${escHtml(m[2])}" target="_blank" rel="noopener">${escHtml(plainMarks(m[1]))}</a>`); last = re.lastIndex; }
+      parts.push(escHtml(filingCase(plainMarks(l.slice(last))))); const out = parts.join('').replace(/\u0001/g, '').trim();
+      return l.startsWith(H) ? `<strong>${out}</strong>` : out; }).join('\n');
 }
 function clampHtml(html, n, plainLen) {
   if ((plainLen || 0) < 320) return html;
@@ -3004,11 +3040,11 @@ async function loadListingPage(id, onFile) {
     // unnamed, "Applicants must be a student at a Pittsfield MA high school" read as the foundation's only rule).
     const apps = f.applications || [], many = apps.length > 1;
     const forWhom = a => many && a.send_to ? ', for ' + (mostlyCaps(a.send_to) ? titleCase(a.send_to) : a.send_to) : '';
-    for (const a of apps) say('Its filing says' + forWhom(a), a.form_and_materials);
+    for (const a of apps) say('Its filing says' + forWhom(a), filingSaid(a.form_and_materials));
     say('Its filing says', f.how_to_apply);
     for (const a of apps) {
-      if (a.deadlines) say('Deadlines' + (f.applications_year ? ` (its ${f.applications_year} filing)` : '') + forWhom(a), a.deadlines);
-      if (a.restrictions) say('Restrictions' + forWhom(a), a.restrictions);
+      if (deadlineSaid(a.deadlines)) say('Deadlines' + (f.applications_year ? ` (its ${f.applications_year} filing)` : '') + forWhom(a), deadlineSaid(a.deadlines));
+      if (filingSaid(a.restrictions)) say('Restrictions' + forWhom(a), a.restrictions);
     }
     for (const [label, t] of said) { const h = cleanSectionHtml(t); apply.push(`<p><strong>${escHtml(label)}:</strong> ${clampHtml(h, 3, h.replace(/<[^>]+>/g, '').length)}</p>`); }
     put('overview', line('How To Apply', apply.join('')));
