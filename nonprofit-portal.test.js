@@ -29,6 +29,7 @@ eq(t.toSecondPerson("We're eligible and we've applied; trust, house and flour st
 eq(t.toSecondPerson('Grants across the US for organizations like ours.'), 'Grants across the US for organizations like yours.', 'an all-capital US is the United States');
 eq(t.toSecondPerson(null), '', 'nothing stays nothing');
 ok(/Why It May Fit/.test(html) && /toSecondPerson\(m\.verdict_reason\)/.test(html) && !/Our Read/.test(html), 'the card says Why It May Fit, through the conversion, and never Our Read');
+ok(/const t = m\.fit_note \? m\.fit_note : m\.verdict_reason/.test(html), 'the fit note leads when there is one (Dec 1 2026), the reason only behind it');
 ok(/m\.verdict === 'no' \? 'Why It May Not Fit'/.test(html), 'a "no" verdict is labelled Why It May Not Fit');
 
 // F. Typical Grant rounded as the digest rounds it (np_digest._round2: two significant figures, half to even).

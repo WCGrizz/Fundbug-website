@@ -2726,7 +2726,9 @@ function tierLine(g) {
 // it gives and Prep Application are on its own page, one click away.
 function cardWhy(m) {
   if (m.fits === false && m.why_not) return `<div class="why-not">May not fit: ${escHtml(m.why_not)}</div>`;
-  const t = m.verdict_reason ? toSecondPerson(m.verdict_reason) : (m.why && m.why.length ? m.why[0] : '');
+  // The judge's fit note when it has one (Dec 1 2026): written to the reader, with no figures; the reason, with the
+  // judge's own measures, stays behind it until every listing is judged again.
+  const t = m.fit_note ? m.fit_note : m.verdict_reason ? toSecondPerson(m.verdict_reason) : (m.why && m.why.length ? m.why[0] : '');
   if (!t) return '';
   const label = m.verdict === 'no' ? 'Why It May Not Fit' : 'Why It May Fit';
   return `<div class="fit-read"><b>${label}:</b> ${escHtml(sentenceCut(t, 170))}</div>`;
