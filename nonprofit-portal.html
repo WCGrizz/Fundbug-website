@@ -3255,7 +3255,7 @@ function givingSection(p) {
   const last = p.years[p.years.length - 1], lastYear = (p.by_year || {})[last] || {};
   const span = p.latest_years.length > 1 ? `${p.latest_years[0]} to ${p.latest_years[p.latest_years.length - 1]}` : String(p.latest_years[0]);
   const tiles = [[money(r.median), `median grant, ${span}`], [r.grants.toLocaleString(), `grants, ${span}`]];
-  if (r.first_time_share != null) tiles.push([Math.round(r.first_time_share * 100) + '%', 'to first-time grantees']);
+  if (r.first_time_share != null) tiles.push([Math.round(r.first_time_share * 100) + '%', 'to first-time grantees' + ((r.first_time_counted_in || []).length === 1 ? `, ${r.first_time_counted_in[0]}` : '')]);
   if (lastYear.dollars) tiles.push([shortMoney(lastYear.dollars), `given in ${last}`]);
   const ch = givingChangeOf(p.by_year);
   if (ch) tiles.push([(ch.pct > 0 ? '▲ ' : ch.pct < 0 ? '▼ ' : '') + Math.abs(ch.pct).toLocaleString('en-US') + '%',
@@ -3274,7 +3274,11 @@ function givingSection(p) {
   const deeper = [];
   const counted = (p.years || []).filter(y => p.by_year[y] && p.by_year[y].first_time != null);
   if (counted.length) {
-    deeper.push(line('Openness To New Grantees', `<p>In ${escHtml(span)}, <strong>${Math.round(r.first_time_share * 100)}%</strong> of its grants went to organizations it had not funded in the two years before.</p>` +
+    // The years the share was counted in, never the profile's three (Dec 3 2026: Beacon Bank's said 2022 to 2024 for a
+    // share counted in 2024; a first-time grantee needs two earlier years of filings).
+    const ftYears = r.first_time_counted_in || [];
+    const ftSpan = ftYears.length > 1 ? `${ftYears[0]} to ${ftYears[ftYears.length - 1]}` : String(ftYears[0] || span);
+    deeper.push(line('Openness To New Grantees', `<p>In ${escHtml(ftSpan)}, <strong>${Math.round(r.first_time_share * 100)}%</strong> of its grants went to organizations it had not funded in the two years before.</p>` +
       legend('Repeat grantees', 'First-time grantees') +
       gpColumns(counted.map(y => ({label: String(y), a: p.by_year[y].repeat, b: p.by_year[y].first_time})), 'Grants per year, repeat and first-time grantees',
         c => Math.round(100 * c.b / ((c.a + c.b) || 1)) + '% new')));
