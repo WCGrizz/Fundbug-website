@@ -1,5 +1,5 @@
 // How To Apply and Contact put the funder's own website first and name its tax filing, with the filing's year (Dec 3
-// 2026, Will: "yes"). Beacon Bank's December 1 digest and its portal page told a nonprofit to mail a written
+// 2026, Will: "yes"); the filing's way to apply and deadlines show only when its site says nothing of either ("4. yes"). Beacon Bank's December 1 digest and its portal page told a nonprofit to mail a written
 // application to Lorelei Kiely at a Berkshire Bank address by December 15, from its 2024 filing; its site takes online
 // applications all year and will not answer written requests.  Run: node nonprofit-own-site-first.test.js
 const fs = require('fs');
@@ -24,9 +24,12 @@ const site = {...filing, how_to_apply: 'Apply online through our YourCause porta
 
 const s = ctx.T.applySaid(site).said;
 ok(s[0][0] === 'Its website says' && /YourCause/.test(s[0][1]), 'its own website comes first');
-ok(s.slice(1).every(([l]) => /2024 tax filing/.test(l) || /^Restrictions/.test(l)), 'every line from the filing names it, with its year');
-ok(s.some(([l]) => l === 'Earlier, its 2024 tax filing said') && s.some(([l]) => l === 'Deadlines (its 2024 tax filing)'),
-   'the filing\'s instructions and deadlines read as its earlier word, not as how to apply now');
+ok(!s.some(([l]) => /tax filing|^Its filing says/.test(l)) && !s.some(([, t]) => /IRS DETERMINATION|15TH OF DECEMBER/i.test(t)),
+   'with its own site\'s way to apply, the filing\'s instructions and deadlines are not shown (Dec 3 2026, Will: "4. yes")');
+ok(s.some(([l]) => /^Restrictions/.test(l)), 'the filing\'s restrictions still show');
+const datesOnly = ctx.T.applySaid({...filing, key_dates: 'Applications are reviewed on a rolling basis.'}).said;
+ok(datesOnly[0][0] === 'Dates on its website' && !datesOnly.some(([l]) => /tax filing|^Its filing says/.test(l)),
+   'its own site\'s dates alone also leave the filing\'s out');
 const f = ctx.T.applySaid(filing).said;
 ok(f[0][0] === 'Its filing says' && /IRS DETERMINATION/.test(f[0][1]), 'with nothing from its site, the filing\'s instructions show, as its filing\'s');
 

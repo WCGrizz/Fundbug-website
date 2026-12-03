@@ -2954,9 +2954,13 @@ function applySaid(f) {
   const filedYear = f.applications_year ? `its ${f.applications_year} tax filing` : 'its tax filing';
   say('Its website says', f.how_to_apply);
   if (f.key_dates) say('Dates on its website', f.key_dates);
-  for (const a of apps) say((f.how_to_apply ? 'Earlier, ' + filedYear + ' said' : 'Its filing says') + forWhom(a), filingSaid(a.form_and_materials));
+  // The filing's way to apply and deadlines only when its own site says nothing of either (Dec 3 2026, Will: "4. yes").
+  // John A Hartford's filing said to mail applications to its president, under its site's online portal; filers
+  // repeat the same words for years, so a filing's year never makes them the newer word. The review UI keeps both.
+  const ownSays = !!(f.how_to_apply || f.key_dates);
   for (const a of apps) {
-    if (deadlineSaid(a.deadlines)) say('Deadlines' + ` (${filedYear})` + forWhom(a), deadlineSaid(a.deadlines));
+    if (!ownSays) say('Its filing says' + forWhom(a), filingSaid(a.form_and_materials));
+    if (!ownSays && deadlineSaid(a.deadlines)) say('Deadlines' + ` (${filedYear})` + forWhom(a), deadlineSaid(a.deadlines));
     if (filingSaid(a.restrictions)) say('Restrictions' + forWhom(a), a.restrictions);
   }
   return {seen, said};
