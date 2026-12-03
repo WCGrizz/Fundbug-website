@@ -2932,6 +2932,58 @@ function junkSection(sec) {
 // only shows another part.
 let LISTING = null;
 function openListing(id) { go('listing/' + id); }
+// How To Apply's lines for a funder, each said once: [label, text] (Dec 3 2026, moved out of loadListingPage so a test
+// can read it). Its own website first, then its tax filing, each named.
+function applySaid(f) {
+  const seen = [], said = [];
+  const say = (label, t) => {
+    // "How to apply: X How to apply: X" (Lee Bank's) is said once, and text already said is not said again.
+    let txt = String(t || '').replace(/\bhow to apply:\s*/gi, '').trim();
+    const half = txt.length / 2; if (txt.length > 20 && txt.slice(0, Math.floor(half)).trim() === txt.slice(Math.ceil(half)).trim()) txt = txt.slice(0, Math.floor(half)).trim();
+    const k = txt.toLowerCase().replace(/\W+/g, ' ').trim();
+    if (!k || seen.some(x => x.includes(k) || k.includes(x))) return;
+    seen.push(k); said.push([label, txt]);
+  };
+  // A filing with more than one way to apply names each (Nov 18 2026: Feigenbaum's second is a student scholarship;
+  // unnamed, "Applicants must be a student at a Pittsfield MA high school" read as the foundation's only rule).
+  const apps = f.applications || [], many = apps.length > 1;
+  const forWhom = a => many && a.send_to ? ', for ' + (mostlyCaps(a.send_to) ? titleCase(a.send_to) : a.send_to) : '';
+  // Its own website first, then its tax filing, each named (Dec 3 2026, Will: "yes"). f.how_to_apply and f.key_dates
+  // are the funder's own pages and documents only; the filing's instructions are f.applications. Beacon Bank's
+  // filing said to mail a written application by December 15; its site takes online applications all year.
+  const filedYear = f.applications_year ? `its ${f.applications_year} tax filing` : 'its tax filing';
+  say('Its website says', f.how_to_apply);
+  if (f.key_dates) say('Dates on its website', f.key_dates);
+  for (const a of apps) say((f.how_to_apply ? 'Earlier, ' + filedYear + ' said' : 'Its filing says') + forWhom(a), filingSaid(a.form_and_materials));
+  for (const a of apps) {
+    if (deadlineSaid(a.deadlines)) say('Deadlines' + ` (${filedYear})` + forWhom(a), deadlineSaid(a.deadlines));
+    if (filingSaid(a.restrictions)) say('Restrictions' + forWhom(a), a.restrictions);
+  }
+  return {seen, said};
+}
+// The Contact line's entries: its website's contacts first, then its filing's, each filing one labelled with its year.
+function funderContacts(f) {
+  // The filing's contacts say they are the filing's, with its year: Beacon Bank's gave an address and email from before
+  // the bank's name changed (Dec 3 2026). Its website's contacts come first.
+  const filingYear = (f.contact && f.contact.year) || f.applications_year;
+  const filed = ((f.contact && f.contact.contacts) || []).map(c => {
+    const who = c.name && !/applications? (are )?accepted|online only|see (website|attached)/i.test(c.name) ? filingCase(c.name) : '';
+    return [who, addressCase(c.address), c.phone, (c.email || '').toLowerCase()].filter(Boolean).join('\n');
+  }).filter(Boolean).map(c => `From its ${filingYear ? filingYear + ' ' : ''}tax filing: ${c}`);
+  const contacts = [];
+  // A website's contact text as its emails, phones and named staff (Oct 28 2026: Berkshire Taconic's was a paragraph).
+  for (const w of f.website_contacts || []) {
+    const t = String(w.text || ''), bits = [];
+    for (const m of t.matchAll(/([A-Z][a-z]+(?: [A-Z]\.)? [A-Z][a-z]+),?\s+((?:[A-Z][a-z]+ ){0,5}(?:Officer|Director|Manager|President|Coordinator|Associate|Specialist|Administrator)(?: for [A-Z][a-z]+(?: (?:and|of|&) [A-Z][a-z]+)*)?)/g)) bits.push(m[1] + ', ' + m[2].trim());
+    for (const m of t.matchAll(/[\w.+-]+@[\w-]+\.[\w.]+/g)) bits.push(m[0].toLowerCase().replace(/\.+$/, ''));   // not a sentence's period
+    for (const m of t.matchAll(/\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}/g)) bits.push(m[0]);
+    const uniq = [...new Set(bits)];
+    if (uniq.length) contacts.push(uniq.join('\n'));
+    if (w.source_url && !contacts.some(c => c.startsWith('__LINK__'))) contacts.push(`__LINK__${w.source_url}`);   // one contact page
+  }
+  contacts.push(...filed);
+  return contacts;
+}
 async function loadListingPage(id, onFile) {
   if (LISTING && LISTING.id === id && LISTING.ready) return;
   LISTING = {id, title: 'Loading…', has: {}, ready: false};
@@ -3029,43 +3081,12 @@ async function loadListingPage(id, onFile) {
     // get you on the grant radar").
     if (byInvitation) apply.push(`<p>By invitation. Start with a relationship: learn its priorities, follow its news, and ask its staff how it finds the organizations it funds.${f.accepts_unsolicited === false && f.closed_reason ? ' ' + escHtml(filingCase(f.closed_reason)) : ''}</p>`);
     else if (f.accepts_unsolicited === true) apply.push('<p>Accepts applications' + (f.application_mode && MODES[f.application_mode] ? ': ' + escHtml(MODES[f.application_mode].toLowerCase()) : '') + '.</p>');
-    const seen = [], said = [];
-    const say = (label, t) => {
-      // "How to apply: X How to apply: X" (Lee Bank's) is said once, and text already said is not said again.
-      let txt = String(t || '').replace(/\bhow to apply:\s*/gi, '').trim();
-      const half = txt.length / 2; if (txt.length > 20 && txt.slice(0, Math.floor(half)).trim() === txt.slice(Math.ceil(half)).trim()) txt = txt.slice(0, Math.floor(half)).trim();
-      const k = txt.toLowerCase().replace(/\W+/g, ' ').trim();
-      if (!k || seen.some(x => x.includes(k) || k.includes(x))) return;
-      seen.push(k); said.push([label, txt]);
-    };
-    // A filing with more than one way to apply names each (Nov 18 2026: Feigenbaum's second is a student scholarship;
-    // unnamed, "Applicants must be a student at a Pittsfield MA high school" read as the foundation's only rule).
-    const apps = f.applications || [], many = apps.length > 1;
-    const forWhom = a => many && a.send_to ? ', for ' + (mostlyCaps(a.send_to) ? titleCase(a.send_to) : a.send_to) : '';
-    for (const a of apps) say('Its filing says' + forWhom(a), filingSaid(a.form_and_materials));
-    say('Its filing says', f.how_to_apply);
-    for (const a of apps) {
-      if (deadlineSaid(a.deadlines)) say('Deadlines' + (f.applications_year ? ` (its ${f.applications_year} filing)` : '') + forWhom(a), deadlineSaid(a.deadlines));
-      if (filingSaid(a.restrictions)) say('Restrictions' + forWhom(a), a.restrictions);
-    }
+    const {seen, said} = applySaid(f);
     for (const [label, t] of said) { const h = cleanSectionHtml(t); apply.push(`<p><strong>${escHtml(label)}:</strong> ${clampHtml(h, 3, h.replace(/<[^>]+>/g, '').length)}</p>`); }
     put('overview', line('How To Apply', apply.join('')));
     if (f.website) put('overview', line('Website', `<p><a href="${escHtml(f.website)}" target="_blank" rel="noopener">${escHtml(f.website)}</a></p>`));
     // No "Grants Page": the funder crawl's guess at it was never shown in review, and was wrong (Oct 28 2026, Will).
-    const contacts = ((f.contact && f.contact.contacts) || []).map(c => {
-      const who = c.name && !/applications? (are )?accepted|online only|see (website|attached)/i.test(c.name) ? filingCase(c.name) : '';
-      return [who, addressCase(c.address), c.phone, (c.email || '').toLowerCase()].filter(Boolean).join('\n');
-    }).filter(Boolean);
-    // A website's contact text as its emails, phones and named staff (Oct 28 2026: Berkshire Taconic's was a paragraph).
-    for (const w of f.website_contacts || []) {
-      const t = String(w.text || ''), bits = [];
-      for (const m of t.matchAll(/([A-Z][a-z]+(?: [A-Z]\.)? [A-Z][a-z]+),?\s+((?:[A-Z][a-z]+ ){0,5}(?:Officer|Director|Manager|President|Coordinator|Associate|Specialist|Administrator)(?: for [A-Z][a-z]+(?: (?:and|of|&) [A-Z][a-z]+)*)?)/g)) bits.push(m[1] + ', ' + m[2].trim());
-      for (const m of t.matchAll(/[\w.+-]+@[\w-]+\.[\w.]+/g)) bits.push(m[0].toLowerCase());
-      for (const m of t.matchAll(/\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}/g)) bits.push(m[0]);
-      const uniq = [...new Set(bits)];
-      if (uniq.length) contacts.push(uniq.join('\n'));
-      if (w.source_url && !contacts.some(c => c.startsWith('__LINK__'))) contacts.push(`__LINK__${w.source_url}`);   // one contact page
-    }
+    const contacts = funderContacts(f);
     put('contact', line('Contact', contacts.length ? [...new Set(contacts)].map(c => c.startsWith('__LINK__')
       ? `<p><a href="${escHtml(c.slice(8))}" target="_blank" rel="noopener">Its contact page</a></p>`
       : `<div class="section-text">${clampHtml(cleanSectionHtml(c, true), 4, c.length)}</div>`).join('') : ''));
