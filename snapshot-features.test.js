@@ -8,11 +8,11 @@ const api = new Function(m.replace(/\n\(function \(\) \{[\s\S]*$/, '') + '; retu
 let fails = 0; const ok = (c, msg) => { console.log((c ? 'PASS ' : 'FAIL ') + msg); if (!c) fails++; };
 api.setOrg('Berkshire Agricultural Ventures');
 const f = api.card({ id: 'g1', title: 'The Harold Grinspoon Charitable Foundation', fit: { verdict: 'strong' }, typical: '$2,200 to $2,500',
-  first_grant: 'typically $2,500', where: 'Western Massachusetts', mode: 'rolling', why_it_fits: 'Farming is one of its priorities.',
+  first_grant: 'approximately $2,500', where: 'Western Massachusetts', mode: 'rolling', why_it_fits: 'Farming is one of its priorities.',
   next_step: 'Ask how it chooses Local Farmer Award recipients.', giving_by_year: { 2022: 753749, 2023: 1244213, 2024: 716453 },
   description: 'A long description that is shown whole inside its own section.', site: 'https://www.hgcf.org' });
 ok(f.includes('Strong Fit') && f.includes('<b>Why It Fits</b> Farming is one of its priorities.') && f.includes('Ask how it chooses'), 'the fit, the write-up and the next step');
-ok(f.includes('Typical grant: $2,200 to $2,500 · First grants to a new organization: typically $2,500'), 'the typical first grant');
+ok(f.includes('Typical grant: $2,200 to $2,500 · First grants to a new organization: approximately $2,500'), 'the typical first grant');
 ok(f.includes('Its giving by year, from its IRS filings') && f.includes('$1.2M') && f.includes('>2024<'), 'the giving chart');
 ok(f.includes("'save')") && f.includes("'down')") && f.includes("'up')") && f.includes('+ Save To Tracker'), 'Save To Tracker, Not A Fit and Good Match');
 ok(!f.includes('About This') && !f.includes('A long description'), 'no description on the card, as in the digest (Nov 4 2026: Barr\'s wall of text)');

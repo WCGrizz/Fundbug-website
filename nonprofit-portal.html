@@ -3056,7 +3056,7 @@ async function loadListingPage(id, onFile) {
     const rows = [['How', invite ? 'By invitation: build a relationship' : F.accepts_unsolicited === true ? 'Accepts applications'
       : openN ? 'Through its open programs' : 'See How To Apply']];
     const first = gv.first_time_median || (F.first_grants && F.first_grants.median);
-    if (first) rows.push(['First grant', 'Typically ' + money(first) + ' to an organization it had not funded before']);
+    if (first) rows.push(['First grant', 'Approximately ' + money(round2(first)) + ' to an organization it had not funded before']);   // rounded, Dec 7 2026
     else { const ty = typicalText(F.typical_min, F.typical_max); if (ty) rows.push(['Typical grant', ty + (L.typical_note ? ` (${L.typical_note})` : '')]); }
     const myFips = MODE === 'account' && ACCOUNT && ACCOUNT.subscriber && ACCOUNT.subscriber.county_fips;
     const mine = myFips && (gpx.counties || []).find(c => c.fips === myFips);
@@ -3078,8 +3078,9 @@ async function loadListingPage(id, onFile) {
     const fg = f.first_grants;
     if (fg && fg.median && !L.giving) {
       const span = String(fg.years || '').replace('-', ' to ');
-      const rng = fg.low !== fg.high ? ` (${money(fg.low)} to ${money(fg.high)})` : '';
-      put('overview', line('First Grants', `<p>${escHtml(`Typically ${money(fg.median)}${rng} to an organization it had not funded before, from ${fg.count} first-time grantees, ${span}.`)}${fg.repeat_median ? '<br>' + escHtml(`Organizations it has funded before: typically ${money(fg.repeat_median)}.`) : ''}</p>`));
+      // Rounded and called approximate (Dec 7 2026, Will: "say 'approximately $16,000'"), as np_first_grants.text words it.
+      const rng = round2(fg.low) !== round2(fg.high) ? ` (${money(round2(fg.low))} to ${money(round2(fg.high))})` : '';
+      put('overview', line('First Grants', `<p>${escHtml(`Approximately ${money(round2(fg.median))}${rng} to an organization it had not funded before, from ${fg.count} first-time grantees, ${span}.`)}${fg.repeat_median ? '<br>' + escHtml(`Organizations it has funded before: approximately ${money(round2(fg.repeat_median))}.`) : ''}</p>`));
     }
     const gp = L.giving_places;
     const oneAddress = !!(gp && gp.one_address);
