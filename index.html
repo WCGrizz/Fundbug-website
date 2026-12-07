@@ -942,7 +942,7 @@ body.aud-on .mobile-menu { top: 124px; }
       <a href="/signup" class="btn-primary">Start Your Free Trial →</a>
       <a href="#how" class="btn-secondary">See how it works</a>
     </div>
-    <p class="hero-trial">14 days free, then $20 a month or $200 a year. Your card is not charged until your trial ends.</p>
+    <p class="hero-trial">14 days free, then $20 a month or $200 a year. Your subscription keeps you informed about the dozens of programs your business qualifies for, and a single one can be worth thousands of dollars.</p>
   </div>
 
   <div class="hero-right">
@@ -1463,6 +1463,23 @@ document.addEventListener('click', e => {
   document.querySelectorAll('a[href^="/signup"]').forEach(function (a) {
     var u = new URL(a.getAttribute('href'), window.location.origin);
     u.searchParams.set('ref', code);
+    a.setAttribute('href', u.pathname + u.search);
+  });
+})();
+/* Source links (Dec 7 2026, Will: "sure"): a partner's link such as fundbug.net?src=sbdc-berkshire used to lose its
+   source here, because only ?ref= was carried, so a signup that started on this page was never credited to the
+   partner (Dec 2026: a partner said they had referred clients, and none of those signups carried a source). The source and
+   campaign are now added to every signup link on the page, as the nonprofits page does; signup.html reads them. */
+(function () {
+  var here = new URLSearchParams(window.location.search), carry = {};
+  ['src', 'utm_source', 'utm_campaign'].forEach(function (k) {
+    var v = (here.get(k) || '').trim();
+    if (/^[A-Za-z0-9_.-]{1,60}$/.test(v)) carry[k] = v;
+  });
+  if (!Object.keys(carry).length) return;
+  document.querySelectorAll('a[href^="/signup"]').forEach(function (a) {
+    var u = new URL(a.getAttribute('href'), window.location.origin);
+    Object.keys(carry).forEach(function (k) { u.searchParams.set(k, carry[k]); });
     a.setAttribute('href', u.pathname + u.search);
   });
 })();
