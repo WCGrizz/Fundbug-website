@@ -836,7 +836,7 @@ details.sec[open]>summary{border-bottom:1px solid var(--border)}
         <!-- Getting started (Nov 2 2026): four first steps, each ticked as it is done; hidden when all are, or by its button -->
         <div class="trial-banner acct-only" id="trialCard" role="status" hidden></div>
         <!-- Basic National Access (Dec 7 2026): an organization in a state FundBug has not built yet; Will's short form -->
-        <div class="card acct-only" id="stateComing" hidden><p class="lead" style="margin:0">FundBug is a small team adding state and local funders as fast as we can, starting with the states where we have the most members.</p></div>
+        <div class="card acct-only" id="stateComing" hidden><p class="lead" style="margin:0">FundBug is a small team adding state and local funders as fast as we can, starting with the states where we have the most members.</p><p style="margin:10px 0 0"><button class="btn" onclick="go('organization/share')">Share Your Link</button></p></div>
         <div class="card acct-only" id="gsCard" hidden></div>
         <p class="home-digest acct-only" id="homeDigest" hidden></p>
         <div class="card acct-only" id="homePlan" hidden></div>
@@ -1338,6 +1338,17 @@ details.sec[open]>summary{border-bottom:1px solid var(--border)}
           <h1 id="lpTitle"></h1>
         </div>
         <div class="lp-body" id="lpBody"></div>
+      </div>
+
+      <!-- Share FundBug (Dec 7 2026, Will, Nov 24 2026: "a share button in the portal, like other platforms"): the
+           account's own link; the new organization's first month is free, and this one earns a month once it pays -->
+      <div class="page" id="page-share">
+        <div class="hero">
+          <div class="eyebrow">Your Account</div>
+          <h1>Share FundBug</h1>
+          <p>Know another nonprofit that could use FundBug? Send them your link. Their first month is free, and you get a free month once they start paying.</p>
+        </div>
+        <div class="card acct-only" id="shareCard"><div class="empty">Loading your link…</div></div>
       </div>
 
       <!-- Advisors (Nov 10 2026): the Shared With Advisors box, from the Team page, on a page of its own -->
@@ -1881,6 +1892,7 @@ const NAV = [
     {path: 'organization/documents', page: 'documents', label: 'Documents', acct: true, load: () => filesLoad('docs')},
     {path: 'organization/team', page: 'team', label: 'Team', acct: true, load: () => loadTeam()},
     {path: 'organization/advisors', page: 'advisors', label: 'Advisors', acct: true, load: () => loadSharing()},
+    {path: 'organization/share', page: 'share', label: 'Share FundBug', acct: true, load: () => loadShare()},
     {path: 'organization/subscription', page: 'subscription', label: 'Subscription', acct: true, owner: true, load: () => loadSubscription()}]},
 ];
 // Pages reached another way, shown under a sub: Prep Application under My Answers' Applications.
@@ -3775,6 +3787,36 @@ async function followDigestLink() {
 
 // ── subscription ────────────────────────────────────────────────────────
 function niceDate(iso) { try { return new Date(iso).toLocaleDateString('en-US', {month: 'long', day: 'numeric', year: 'numeric'}); } catch (e) { return iso; } }
+// ── Share FundBug (Dec 7 2026) ──────────────────────────────────────────
+// SHARE HELPERS START (no page state; nonprofit-basic-plan.test.js runs them in node)
+function shareMessage(url) {
+  return "I've been using FundBug to find grants and funders that fit our work. It sends a short list twice a month. " +
+    'Sign up through my link and your first month is free: ' + url;
+}
+function shareLinks(url) {
+  const subject = 'FundBug, for finding grants and funders';
+  return {email: 'mailto:?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(shareMessage(url)),
+          text: 'sms:?&body=' + encodeURIComponent(shareMessage(url))};
+}
+function shareCountLine(count, credits) {
+  if (!count) return 'No one has started paying through your link yet.';
+  const who = count === 1 ? '1 organization has' : count + ' organizations have';
+  return who + ' started paying after joining through your link, and you have earned $' + (credits || 0) + ' in free months.';
+}
+// SHARE HELPERS END
+async function loadShare() {
+  const box = document.getElementById('shareCard');
+  let r;
+  try { r = await apiFetch('/api/portal/referral'); }
+  catch (e) { box.innerHTML = '<div class="empty">Could not load your link: ' + escHtml(e.message) + '</div>'; return; }
+  const l = shareLinks(r.referral_url);
+  box.innerHTML = '<h2>Your Link</h2>' +
+    '<div class="row"><div><input id="shareUrl" readonly value="' + escHtml(r.referral_url) + '" onclick="this.select()"></div></div>' +
+    '<p style="margin-top:12px"><button class="btn" onclick="navigator.clipboard && navigator.clipboard.writeText(document.getElementById(\'shareUrl\').value); this.textContent=\'Copied\'">Copy The Link</button> ' +
+    '<a class="btn" href="' + escHtml(l.email) + '">Email It</a> <a class="btn" href="' + escHtml(l.text) + '">Text It</a></p>' +
+    '<p>' + escHtml(shareCountLine(r.referral_count, r.credits_earned)) + '</p>';
+}
+
 // The plan as the Subscription page names it (Dec 7 2026): Local Advantage or Basic National Access, at its own price.
 function subPlanLine(s) {
   if (s.plan === 'comp') return 'Complimentary';

@@ -36,4 +36,24 @@ ok(t.subPlanLine({plan: 'comp'}) === 'Complimentary', 'a comp account');
 ok(html.includes('id="stateComing"') && html.includes('FundBug is a small team adding state and local funders as fast as we can, starting with the states where we have the most members.'),
    "Home carries Will's short line, word for word");
 ok(html.includes("document.getElementById('stateComing').hidden = ACCOUNT.state_built !== false;"), 'shown only for an unbuilt state');
+
+// Share FundBug (Dec 7 2026): the account's own link, to copy, email or text, and who has joined through it.
+const sa = html.indexOf('// SHARE HELPERS START'), sb = html.indexOf('// SHARE HELPERS END');
+ok(sa > 0 && sb > sa, 'the portal marks its share helpers');
+const sctx = {};
+vm.createContext(sctx);
+vm.runInContext(html.slice(sa, sb) + '\n;globalThis.__s = {shareMessage, shareLinks, shareCountLine};', sctx);
+const S = sctx.__s;
+const URL1 = 'https://fundbug.net/nonprofit-signup?ref=ref_1a2b3c4d';
+ok(S.shareMessage(URL1) === "I've been using FundBug to find grants and funders that fit our work. It sends a short list twice a month. " +
+   'Sign up through my link and your first month is free: ' + URL1, 'the message, word for word');
+const L = S.shareLinks(URL1);
+ok(L.email.startsWith('mailto:?subject=') && decodeURIComponent(L.email.split('&body=')[1]) === S.shareMessage(URL1), 'Email It carries the message and the link');
+ok(L.text.startsWith('sms:?&body=') && decodeURIComponent(L.text.split('&body=')[1]) === S.shareMessage(URL1), 'Text It too');
+ok(S.shareCountLine(0, 0) === 'No one has started paying through your link yet.', 'no one yet');
+ok(S.shareCountLine(1, 25) === '1 organization has started paying after joining through your link, and you have earned $25 in free months.', 'one, with the credit');
+ok(S.shareCountLine(3, 75).startsWith('3 organizations have'), 'several');
+ok(/\{path: 'organization\/share', page: 'share', label: 'Share FundBug', acct: true, load: \(\) => loadShare\(\)\}/.test(html), 'Share FundBug is a page under Organization');
+ok(html.includes('id="page-share"') && html.includes("apiFetch('/api/portal/referral')"), 'its page reads the account\'s own link');
+ok(html.includes(`onclick="go('organization/share')">Share Your Link</button>`), "Home's state line has a Share Your Link button");
 process.exit(fails ? 1 : 0);

@@ -271,7 +271,7 @@ textarea:focus{border-color:var(--green);background:var(--white)}
     <div class="card">
       <h2>Almost Done</h2>
       <div class="row">
-        <div><label for="ref">Referral Code (Optional)</label><input id="ref" autocomplete="off"></div>
+        <div><label for="ref">Referral Code (Optional)</label><input id="ref" autocomplete="off" onchange="checkRef()"><div class="err" id="refNote" style="color:var(--green-dk)"></div></div>
       </div>
       <label class="chk"><input type="checkbox" id="adult" required><span>I am 18 or older and agree to the <a href="/terms" target="_blank">terms</a> and <a href="/privacy" target="_blank">privacy policy</a>.</span></label>
       <div class="err" id="err"></div>
@@ -301,6 +301,7 @@ let JOINED = null;                      // the join link's account, once read
 const HERO_FREE = 'Personalized grant and funder matches for your organization, delivered on the 1st and 3rd Tuesday of every month.';
 let STATUS = {open: false};             // /api/nonprofit/signup-status
 let PLAN_STATE = '';                    // the state the ZIP or the picked town places the organization in
+let REF_DAYS = 0;                       // a member's referral code: the first month free (Dec 7 2026)
 
 function escHtml(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 async function getJson(path) { const r = await fetch(API + path); if (!r.ok) throw new Error('The server answered ' + r.status); return r.json(); }
@@ -367,6 +368,20 @@ function planNote(tier, state, status, nameOf) {
 }
 // ── PLAN HELPERS END ──
 
+// The free days the page promises: a trial code's, or a member's referral link's month, whichever is longer.
+function freeDays() { return Math.max(trialDays || 0, REF_DAYS || 0) || 14; }
+// A referral link (Dec 7 2026): a member's code gives the first month free; asked of the server, which matches it exactly.
+async function checkRef() {
+  const code = document.getElementById('ref').value.trim();
+  REF_DAYS = 0;
+  if (code) {
+    try { const r = await getJson('/api/nonprofit/referral/' + encodeURIComponent(code)); REF_DAYS = r.valid ? r.days : 0; } catch (e) {}
+  }
+  document.getElementById('refNote').textContent = REF_DAYS ? `Referral accepted: your first ${REF_DAYS} days are free.` : '';
+  showComp(document.getElementById('comp').value.trim());
+  drawPlan();
+}
+
 // The plan card, the hero and the note for the state the organization is in (Dec 7 2026).
 function drawPlan() {
   const tier = tierFor(PLAN_STATE, STATUS), p = planPrices(tier, STATUS);
@@ -375,13 +390,13 @@ function drawPlan() {
   const note = document.getElementById('planNote');
   note.textContent = planNote(tier, PLAN_STATE, STATUS, stateName);
   note.hidden = !note.textContent;
-  if (!compValid) document.getElementById('heroText').textContent = HERO_FREE + ' ' + heroPrice(tier, STATUS, trialDays || 14, stateName);
+  if (!compValid) document.getElementById('heroText').textContent = HERO_FREE + ' ' + heroPrice(tier, STATUS, freeDays(), stateName);
 }
 
 async function start() {
   try { STATUS = await getJson('/api/nonprofit/signup-status'); } catch (e) {}
   OPEN = !!STATUS.open;
-  if (params.get('ref')) document.getElementById('ref').value = params.get('ref');
+  if (params.get('ref')) { document.getElementById('ref').value = params.get('ref'); checkRef(); }
   if (params.get('code')) { document.getElementById('comp').value = params.get('code'); }
   if (JOIN) await readJoin();
   if (!OPEN && !params.get('code') && !JOINED) { document.getElementById('closedBox').hidden = false; return; }
@@ -632,7 +647,7 @@ function trialText(days) {
 function showComp(code) {
   // A valid code (Will, Oct 19 2026): a banner at the top, and no plan, price or card anywhere on the page.
   // A trial code (Nov 3 2026): the plan and card stay, and the trial's length changes everywhere it is named.
-  const banner = document.getElementById('compBanner'), t = trialText(trialDays || 14);
+  const banner = document.getElementById('compBanner'), t = trialText(freeDays());
   banner.textContent = compValid ? `Your FundBug access is free (code ${code.toUpperCase()}). No card needed.` : t.banner;
   banner.hidden = !banner.textContent;
   document.getElementById('planCard').hidden = compValid;

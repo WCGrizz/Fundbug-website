@@ -132,6 +132,19 @@ const NOBASIC = Object.assign({}, ST, {basic_plans: {monthly: false, annual: fal
 ok(!P.planAvailable('basic', 'monthly', NOBASIC) && P.planAvailable('local', 'annual', NOBASIC), 'which plans can be bought');
 ok(P.planNote('basic', 'VT', NOBASIC, nm) === 'Plans for Vermont open soon. Please check back, or use a code from FundBug.',
    'a Basic state with no prices set says so instead of taking a card');
+// A referral link (Dec 7 2026): a member's code makes the first month free, and the page says so wherever it names days.
+const fdctx = {};
+vm.createContext(fdctx);
+vm.runInContext('let trialDays = 0, REF_DAYS = 0;' + html.match(/function freeDays\(\) \{[^\n]*\}/)[0] +
+  ';globalThis.__f = {freeDays, set: (t, r) => { trialDays = t; REF_DAYS = r; }};', fdctx);
+const F = fdctx.__f;
+ok(F.freeDays() === 14, 'no code: 14 days');
+F.set(0, 30); ok(F.freeDays() === 30, 'a referral link: 30 days');
+F.set(60, 30); ok(F.freeDays() === 60, 'a longer trial code stands');
+F.set(30, 0); ok(F.freeDays() === 30, 'a trial code alone');
+ok(/if \(params\.get\('ref'\)\) \{ document\.getElementById\('ref'\)\.value = params\.get\('ref'\); checkRef\(\); \}/.test(html) &&
+   html.includes("getJson('/api/nonprofit/referral/' + encodeURIComponent(code))"), 'a link with ?ref= asks the server whether the code is a member\'s');
+ok(html.includes('t = trialText(freeDays())') && html.includes('heroPrice(tier, STATUS, freeDays(), stateName)'), 'the plan card and the headline use those days');
 ok(/tierFor\(PLAN_STATE, STATUS\)/.test(html) && /!planAvailable\(tier, plan, STATUS\)/.test(html),
    'the send checks the plan can be bought for the state before it takes the card');
 ok(j.joinLine({email: 'blamb@1berkshire.com', advisor: true}) ===
