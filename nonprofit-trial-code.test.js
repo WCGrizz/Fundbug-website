@@ -8,7 +8,11 @@ const grab = re => { const m = html.match(re); if (!m) throw new Error('not foun
 const hero = html.match(/<p id="heroText">([^<]+)<\/p>/)[1];
 const ctx = {};
 vm.createContext(ctx);
-vm.runInContext(`const HERO_PRICED = ${JSON.stringify(hero)};\n` + grab(/function trialText\(days\)[\s\S]*?\n\}/) + '\nglobalThis.t = {trialText};', ctx);
+// Dec 7 2026: the headline's price comes from the plan helpers (Basic National Access); with no state known yet and an
+// older server answer (no plans by state), it reads exactly as before.
+const plans = html.slice(html.indexOf('// ── PLAN HELPERS START'), html.indexOf('// ── PLAN HELPERS END'));
+vm.runInContext(grab(/const HERO_FREE = [^\n]*/) + "\nlet STATUS = {}, PLAN_STATE = '';\nconst stateName = c => c;\n" + plans +
+  grab(/function trialText\(days\)[\s\S]*?\n\}/) + '\nglobalThis.t = {trialText};', ctx);
 const t30 = ctx.t.trialText(30), t14 = ctx.t.trialText(14);
 ok(t30.lead === 'Your first 30 days are free. Cancel before then and you pay nothing.', 'the plan card names 30 days');
 ok(t30.hero.includes('30 days free, then $45 a month') && !t30.hero.includes('14 days'), 'the headline names 30 days, nothing left at 14');

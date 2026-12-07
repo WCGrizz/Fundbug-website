@@ -259,6 +259,7 @@ textarea:focus{border-color:var(--green);background:var(--white)}
         <div class="plan" role="button" tabindex="0" data-plan="monthly" aria-pressed="true" onclick="pickPlan('monthly')"><b>$45</b><span>a month</span></div>
         <div class="plan" role="button" tabindex="0" data-plan="annual" aria-pressed="false" onclick="pickPlan('annual')"><b>$450</b><span>a year (two months free)</span></div>
       </div>
+      <p class="lead" id="planNote" hidden></p>
       <p class="lead" id="trialLead">Your first 14 days are free. Cancel before then and you pay nothing.</p>
       <div id="payBox">
         <label>Card</label>
@@ -297,8 +298,9 @@ let stripe = null, cardEl = null, stripeReady = false, compValid = false, compTi
 let descSource = '';
 const JOIN = params.get('join') || '';
 let JOINED = null;                      // the join link's account, once read
-const HERO_PRICED = document.getElementById('heroText').textContent;
 const HERO_FREE = 'Personalized grant and funder matches for your organization, delivered on the 1st and 3rd Tuesday of every month.';
+let STATUS = {open: false};             // /api/nonprofit/signup-status
+let PLAN_STATE = '';                    // the state the ZIP or the picked town places the organization in
 
 function escHtml(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 async function getJson(path) { const r = await fetch(API + path); if (!r.ok) throw new Error('The server answered ' + r.status); return r.json(); }
@@ -324,10 +326,61 @@ function newPasswordProblem(p, again) {
 }
 // ── JOIN HELPERS END ──
 
+// ── PLAN HELPERS START (no page state; nonprofit-signup.test.js runs them in node) ──
+// Basic National Access (Dec 7 2026, Will: "lets get this Basic National Access Plan in motion"): the plan follows the
+// organization's state. Local Advantage where FundBug has built the state (its funders and the Funding Map), Basic
+// National Access everywhere else (national funders and programs, every tool). status is the signup-status answer;
+// nameOf turns a state code into its name.
+function tierFor(state, status) {
+  if (!state || !status || !Array.isArray(status.built_states)) return '';
+  return status.built_states.includes(state) ? 'local' : 'basic';
+}
+function planPrices(tier, status) {
+  const t = status && status.tiers && status.tiers[tier || 'local'];
+  return t ? {name: t.name, monthly: t.monthly, annual: t.annual} : {name: 'Local Advantage', monthly: '$45', annual: '$450'};
+}
+function builtLabel(status, nameOf) {
+  const b = (status && status.built_states) || [];
+  return b.length === 1 ? nameOf(b[0]) : 'the states FundBug has built';
+}
+function heroPrice(tier, status, days, nameOf) {
+  const lead = `${days || 14} days free, then `;
+  if (!tier && status && status.tiers && status.tiers.basic) {
+    return lead + `${status.tiers.local.monthly} a month in ${builtLabel(status, nameOf)} or ${status.tiers.basic.monthly} a month in other states.`;
+  }
+  const p = planPrices(tier, status);
+  return lead + `${p.monthly} a month or ${p.annual} a year.`;
+}
+function planAvailable(tier, plan, status) {
+  const set = tier === 'basic' ? (status && status.basic_plans) : (status && status.plans);
+  return !!(set && set[plan]);
+}
+function planNote(tier, state, status, nameOf) {
+  if (!tier) return '';
+  const st = nameOf(state), p = planPrices(tier, status);
+  if (tier === 'local') return `${p.name}: ${st} funders and programs, the Funding Map and every tool.`;
+  if (!planAvailable('basic', 'monthly', status) && !planAvailable('basic', 'annual', status)) {
+    return `Plans for ${st} open soon. Please check back, or use a code from FundBug.`;
+  }
+  return `FundBug has not built ${st} yet, so your plan is ${p.name}: national funders and programs plus every tool. ` +
+    `When ${st} is built, your price stays the same.`;
+}
+// ── PLAN HELPERS END ──
+
+// The plan card, the hero and the note for the state the organization is in (Dec 7 2026).
+function drawPlan() {
+  const tier = tierFor(PLAN_STATE, STATUS), p = planPrices(tier, STATUS);
+  document.querySelector('.plan[data-plan="monthly"] b').textContent = p.monthly;
+  document.querySelector('.plan[data-plan="annual"] b').textContent = p.annual;
+  const note = document.getElementById('planNote');
+  note.textContent = planNote(tier, PLAN_STATE, STATUS, stateName);
+  note.hidden = !note.textContent;
+  if (!compValid) document.getElementById('heroText').textContent = HERO_FREE + ' ' + heroPrice(tier, STATUS, trialDays || 14, stateName);
+}
+
 async function start() {
-  let status = {open: false};
-  try { status = await getJson('/api/nonprofit/signup-status'); } catch (e) {}
-  OPEN = !!status.open;
+  try { STATUS = await getJson('/api/nonprofit/signup-status'); } catch (e) {}
+  OPEN = !!STATUS.open;
   if (params.get('ref')) document.getElementById('ref').value = params.get('ref');
   if (params.get('code')) { document.getElementById('comp').value = params.get('code'); }
   if (JOIN) await readJoin();
@@ -362,7 +415,9 @@ async function showForm() {
   // list opens on the state the ZIP places the organization in, not always Massachusetts (the Hildene signup).
   document.getElementById('areaState').innerHTML = PLACES.states.map(([c, n]) => `<option value="${c}">${escHtml(n)}</option>`).join('');
   document.getElementById('areaState').value = 'MA';
+  drawPlan();
   initBasedIn({api: API, box: 'basedIn', states: PLACES.states, onPlace: st => {
+    PLAN_STATE = st || ''; drawPlan();
     const sel = document.getElementById('areaState');
     if (!where.counties.length && sel.value !== st && PLACES.states.some(([c]) => c === st)) { sel.value = st; drawCounties(); }
   }});
@@ -571,7 +626,7 @@ async function initStripe() {
 // The trial's wording for its length: 14 days, or a trial code's longer one (Nov 3 2026).
 function trialText(days) {
   return {lead: `Your first ${days} days are free. Cancel before then and you pay nothing.`,
-          hero: HERO_PRICED.replace(/\b14 days free\b/, `${days} days free`),
+          hero: HERO_FREE + ' ' + heroPrice(tierFor(PLAN_STATE, STATUS), STATUS, days, stateName),
           banner: days > 14 ? `Your free trial is ${days} days with this code. Your card is not charged until it ends.` : ''};
 }
 function showComp(code) {
@@ -613,6 +668,10 @@ async function submitSignup(e) {
   if (whereProblem) { err.textContent = whereProblem; return; }
   if (JOINED && !compValid) { err.textContent = 'A valid code from FundBug is needed to add nonprofit matching to an existing login.'; return; }
   if (!OPEN && !compValid) { err.textContent = 'Signup is not open yet; a code from FundBug is needed.'; return; }
+  const tier = tierFor(PLAN_STATE, STATUS);
+  if (!compValid && !JOINED && tier && !planAvailable(tier, plan, STATUS)) {
+    err.textContent = `This plan is not open yet for ${stateName(PLAN_STATE)}. Please check back soon, or use a code from FundBug.`; return;
+  }
   // Nov 12 2026 (Will): every person has their own password, required (fundbug_passwords on the server).
   const pwProblem = JOINED ? '' : newPasswordProblem(document.getElementById('pw1').value, document.getElementById('pw2').value);
   if (pwProblem) { err.textContent = pwProblem; return; }

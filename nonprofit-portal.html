@@ -835,6 +835,8 @@ details.sec[open]>summary{border-bottom:1px solid var(--border)}
         </div>
         <!-- Getting started (Nov 2 2026): four first steps, each ticked as it is done; hidden when all are, or by its button -->
         <div class="trial-banner acct-only" id="trialCard" role="status" hidden></div>
+        <!-- Basic National Access (Dec 7 2026): an organization in a state FundBug has not built yet; Will's short form -->
+        <div class="card acct-only" id="stateComing" hidden><p class="lead" style="margin:0">FundBug is a small team adding state and local funders as fast as we can, starting with the states where we have the most members.</p></div>
         <div class="card acct-only" id="gsCard" hidden></div>
         <p class="home-digest acct-only" id="homeDigest" hidden></p>
         <div class="card acct-only" id="homePlan" hidden></div>
@@ -1794,6 +1796,7 @@ async function openAccount() {
     return;
   }
   setRole(ACCOUNT.you);
+  document.getElementById('stateComing').hidden = ACCOUNT.state_built !== false;
   drawProfileForm();
   fillProfile(accountToForm(ACCOUNT));
   // The portal opens on Home (Will, Nov 9 2026; the Organization Profile before); #answers or #prep/<id> opens that page
@@ -1866,7 +1869,9 @@ const NAV = [
   {key: 'library', label: 'Library', subs: [
     // The Funding Landscape first: what clicking Library opens (Nov 18 2026, Will). Links meaning "your matches" still
     // go to Fits You by its own address.
-    {path: 'library/landscape', page: 'landscape', label: 'Funding Landscape', load: () => openLandscape()},
+    // built (Dec 7 2026): shown only where FundBug has built the organization's state; its Funding Map and county
+    // figures have nothing behind them elsewhere, so a Basic National Access account's Library opens on Fits You.
+    {path: 'library/landscape', page: 'landscape', label: 'Funding Landscape', built: true, load: () => openLandscape()},
     {path: 'library', page: 'matches', label: 'Fits You', apply: () => setLibraryView(true)},
     {path: 'library/all', page: 'matches', label: 'All Funders', acct: true, apply: () => setLibraryView(false)},
     {path: 'library/digests', page: 'digests', label: 'Digests', acct: true, load: () => loadDigests()},
@@ -1883,6 +1888,7 @@ const PAGE_UNDER = {prep: 'answers/applications'};
 let ROUTE = null;
 function navSubs() { return NAV.flatMap(sec => sec.subs.map(r => ({...r, section: sec}))); }
 function navAllowed(r) {
+  if (r.built && MODE === 'account' && ACCOUNT && ACCOUNT.state_built === false) return false;  // an unbuilt state
   if ((r.acct || (r.section && r.section.acct)) && MODE !== 'account') return false;      // a section's limit is its pages'
   if (r.preview && MODE !== 'preview') return false;
   return !(r.owner && document.body.classList.contains('member'));
@@ -3769,14 +3775,22 @@ async function followDigestLink() {
 
 // ── subscription ────────────────────────────────────────────────────────
 function niceDate(iso) { try { return new Date(iso).toLocaleDateString('en-US', {month: 'long', day: 'numeric', year: 'numeric'}); } catch (e) { return iso; } }
+// The plan as the Subscription page names it (Dec 7 2026): Local Advantage or Basic National Access, at its own price.
+function subPlanLine(s) {
+  if (s.plan === 'comp') return 'Complimentary';
+  const basic = s.tier === 'basic', name = s.plan_name ? s.plan_name + ', ' : '';
+  const what = s.plan === 'annual' ? (basic ? 'annual, $250 a year' : 'annual, $450 a year')
+    : s.plan === 'monthly' ? (basic ? 'monthly, $25 a month' : 'monthly, $45 a month') : 'free trial';
+  const line = name + what;
+  return line.charAt(0).toUpperCase() + line.slice(1);
+}
 async function loadSubscription() {
   const box = document.getElementById('subBox');
   box.innerHTML = '<div class="empty">Loading…</div>';
   let s;
   try { s = await apiFetch('/api/portal/subscription'); }
   catch (e) { box.innerHTML = '<div class="empty">Could not load your subscription: ' + escHtml(e.message) + '</div>'; return; }
-  const plan = s.plan === 'comp' ? 'Complimentary' : s.plan === 'annual' ? 'Annual, $450 a year' : s.plan === 'monthly' ? 'Monthly, $45 a month' : 'Free trial';
-  const lines = [`<p><b>Plan:</b> ${escHtml(plan)}</p>`];
+  const lines = [`<p><b>Plan:</b> ${escHtml(subPlanLine(s))}</p>`];
   if (s.trial_ends_at && (s.status === 'trialing' || s.plan === 'trial')) lines.push(`<p><b>Trial Ends:</b> ${escHtml(niceDate(s.trial_ends_at))}</p>`);
   if (s.next_billing_date && s.plan !== 'comp') lines.push(`<p><b>Next Payment:</b> ${escHtml(niceDate(s.next_billing_date))}</p>`);
   if (s.cancel_at) lines.push(`<p><b>Ends:</b> ${escHtml(niceDate(s.cancel_at))}</p>`);

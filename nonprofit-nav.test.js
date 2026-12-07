@@ -31,7 +31,7 @@ function load(mode, opts) {
   const hist = [];
   const listeners = {};
   const ctx = {
-    MODE: mode, TRACKER: {}, RESULT: null, LAND: null, console, LISTING: null, requestAnimationFrame: f => f(), closePanel() {},
+    MODE: mode, ACCOUNT: null, TRACKER: {}, RESULT: null, LAND: null, console, LISTING: null, requestAnimationFrame: f => f(), closePanel() {},
     showListingTab: t => calls.push('tab:' + (t || 'overview')), loadListingPage: id => calls.push('listing:' + id),
     location: loc,
     history: {pushState: (s, t, u) => { hist.push(['push', u]); setUrl(u); }, replaceState: (s, t, u) => { hist.push(['replace', u]); setUrl(u); }},

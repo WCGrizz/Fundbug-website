@@ -105,6 +105,35 @@ vm.createContext(jctx);
 vm.runInContext(html.match(/function escHtml\(s\) \{[^\n]*\}/)[0] + '\n' + html.slice(ja, jb) +
   '\n;globalThis.__j = {joinLine, joinPath, withJoin};', jctx);
 const j = jctx.__j;
+
+// Basic National Access (Dec 7 2026): the plan, prices, hero and note follow the organization's state.
+const pla = html.indexOf('// ── PLAN HELPERS START'), plb = html.indexOf('// ── PLAN HELPERS END');
+ok(pla > 0 && plb > pla, 'the signup marks its plan helpers');
+const pctx = {};
+vm.createContext(pctx);
+vm.runInContext(html.slice(pla, plb) + '\n;globalThis.__p = {tierFor, planPrices, heroPrice, planAvailable, planNote};', pctx);
+const P = pctx.__p;
+const NAMES = {MA: 'Massachusetts', VT: 'Vermont'}, nm = c => NAMES[c] || c;
+const ST = {open: true, plans: {monthly: true, annual: true}, basic_plans: {monthly: true, annual: true}, built_states: ['MA'],
+            tiers: {local: {name: 'Local Advantage', monthly: '$45', annual: '$450'},
+                    basic: {name: 'Basic National Access', monthly: '$25', annual: '$250'}}};
+ok(P.tierFor('MA', ST) === 'local' && P.tierFor('VT', ST) === 'basic' && P.tierFor('', ST) === '', 'the plan follows the state');
+ok(P.tierFor('VT', {open: true, plans: {}}) === '', 'an older server (no built states) shows the plan as it was');
+ok(P.planPrices('basic', ST).monthly === '$25' && P.planPrices('basic', ST).annual === '$250', 'Basic prices');
+ok(P.planPrices('local', ST).annual === '$450' && P.planPrices('', ST).monthly === '$45', 'Local Advantage prices, and before a ZIP');
+ok(P.heroPrice('', ST, 14, nm) === '14 days free, then $45 a month in Massachusetts or $25 a month in other states.',
+   'the hero names both prices before the state is known');
+ok(P.heroPrice('basic', ST, 30, nm) === '30 days free, then $25 a month or $250 a year.', 'the hero for a Basic state and a trial code');
+ok(P.planNote('basic', 'VT', ST, nm) === 'FundBug has not built Vermont yet, so your plan is Basic National Access: national ' +
+   'funders and programs plus every tool. When Vermont is built, your price stays the same.', 'the Basic note, word for word');
+ok(P.planNote('local', 'MA', ST, nm) === 'Local Advantage: Massachusetts funders and programs, the Funding Map and every tool.',
+   'the Local Advantage note');
+const NOBASIC = Object.assign({}, ST, {basic_plans: {monthly: false, annual: false}});
+ok(!P.planAvailable('basic', 'monthly', NOBASIC) && P.planAvailable('local', 'annual', NOBASIC), 'which plans can be bought');
+ok(P.planNote('basic', 'VT', NOBASIC, nm) === 'Plans for Vermont open soon. Please check back, or use a code from FundBug.',
+   'a Basic state with no prices set says so instead of taking a card');
+ok(/tierFor\(PLAN_STATE, STATUS\)/.test(html) && /!planAvailable\(tier, plan, STATUS\)/.test(html),
+   'the send checks the plan can be bought for the state before it takes the card');
 ok(j.joinLine({email: 'blamb@1berkshire.com', advisor: true}) ===
    'This adds nonprofit matching to your existing FundBug login (blamb@1berkshire.com). Your advisor portal access stays as it is.',
    'the join line, word for word, for an advisor account');
