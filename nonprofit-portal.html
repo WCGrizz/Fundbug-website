@@ -2836,6 +2836,13 @@ function closePanel() {
   document.getElementById('panel').classList.remove('open');
   document.getElementById('scrim').style.display = 'none';
 }
+// The Common Application line (Dec 8 2026): its label, the funder's own sentence, its page, and where the form lives.
+function commonAppLine(c) {
+  if (!c || !c.label) return '';
+  const own = c.quote ? `<p>In its own words: “${escHtml(c.quote)}”${c.url ? ` <a href="${escHtml(c.url)}" target="_blank" rel="noopener">Its page</a>` : ''}</p>` : '';
+  return line(escHtml(c.label), own + `<p>${c.required ? 'Use the Common Grant Application for this funder.' : 'You can apply with the Common Grant Application.'} The form and budget template are on <a href="${escHtml(c.form_url || 'https://philanthropyma.org/applications')}" target="_blank" rel="noopener">Philanthropy MA’s site</a>.</p>`);
+}
+
 function line(title, html) { return html ? `<div class="line"><h4>${title}</h4>${html}</div>` : ''; }
 // A filing's capitals as a person writes them (Oct 28 2026, Will: "when we pull info from the 990s, we use sentence
 // case, instead of directly copying the all upper case text"): sentence case, its codes, acronyms, states kept.
@@ -3132,6 +3139,9 @@ async function loadListingPage(id, onFile) {
   // A funder page shows where its grants went (Where It Gives); "Where" stays for a program, where it says who may
   // apply (Oct 28 2026, Will: "i dont think we even need to show Where").
   if (L.where && L.kind !== 'funder') put('overview', line('Where', `<p>${escHtml(L.where)}</p>`));
+  // The Philanthropy MA Common Grant Application (Dec 8 2026, Will: "Should add the carries common application tag"):
+  // the funder's own words and its page, so an organization with the form filled in knows it can use it here.
+  if (L.common_app) put('overview', commonAppLine(L.common_app));
   // Its pages' sections, readable and short (Oct 28 2026, Will on Kapor: "far to much information", "Purpose" then
   // "Our Mission", "walls of text"): the section's own heading, links as links, junk out, each folded to five lines,
   // four to a group with the rest behind a fold, and "More From Its Pages" folded whole.
