@@ -57,6 +57,8 @@ summary { font-size: 15px; cursor: pointer; color: var(--green-dk); font-weight:
 .cta { background: var(--ink); color: var(--cream); border-radius: 8px; padding: 22px 20px; margin-top: 20px; }
 .cta h2 { font-size: 22px; margin-bottom: 6px; }
 .cta p { font-size: 15px; margin-bottom: 14px; }
+.cta .walk { margin: 16px 0 0; font-size: 15px; }
+.cta .walk a { color: var(--cream); text-decoration: underline; }
 .btn { display: inline-block; background: var(--green); color: var(--white); font-weight: 600; padding: 11px 20px; border-radius: 6px; text-decoration: none; }
 .btn:hover { background: var(--green-dk); }
 .note { font-size: 14px; margin-top: 22px; }
@@ -233,7 +235,10 @@ function program(f) {
       + '<p class="lead">Open programs and foundations, from the funders\' own guidelines, their IRS filings and their websites, picked the way FundBug picks them for a subscriber\'s digest. Check each one\'s own guidelines before you apply.</p>'
       + (anyKnown ? '<p class="lead">A few of these may already fund you: their tax filings list grants to ' + esc(d.name) + '. They are marked, so the new ones stand out.</p>' : '')
       + (programs.length ? '<h2 class="sec">Open Programs</h2><p class="secnote">Programs taking applications now or on a set date, each checked against its own guidelines.</p>' + programs.map(program).join('') : '')
-      + (funders.length ? '<h2 class="sec">Funders To Know</h2><p class="secnote">Foundations whose giving fits your work, from their IRS filings and their own websites.</p>' + funders.map(card).join('') : '')
+      + (funders.length ? '<h2 class="sec">Funders To Know</h2><p class="secnote">Foundations whose giving fits your work, from their IRS filings and their own websites.'
+        // Dec 8 2026 (Will): the sample holds back the county's best-known funders, which a local director already knows.
+        + (d.well_known_held ? ' Most of ' + esc(d.county || 'your county') + '\u2019s best-known funders are left out, since you likely know them already.' : '')
+        + '</p>' + funders.map(card).join('') : '')
       // What FundBug does, in Will's four tasks (Nov 6 2026: "the overall product helps nonprofits with 4 main tasks").
       + '<div class="beyond"><h3>This Is A Sample. A Subscription Is Built Around You.</h3>'
       + '<p style="font-size:15px;margin-bottom:6px">FundBug helps with the four parts of grant seeking:</p><ol>'
@@ -244,7 +249,10 @@ function program(f) {
       + '<p style="font-size:15px;margin-top:10px">FundBug follows more than 3,200 foundations and grantmaking charities through their IRS filings and their own websites.</p></div>'
       + '<div class="cta"><h2>Get funders and open grants like these, every other Tuesday</h2>'
       + '<p>Programs you save here are waiting in your tracker when you start. 14 days free, then $45 a month.</p>'
-      + '<a class="btn" href="' + signup + '">Start Your Free Trial</a></div>'
+      + '<a class="btn" href="' + signup + '">Start Your Free Trial</a>'
+      // Dec 8 2026 (Will: the outreach email now proposes a 30-minute call): the page offers it too.
+      + '<p class="walk">Rather talk it through first? Will Corridan, who built FundBug, is glad to walk you through it on a 30-minute call. '
+      + 'Reply to the email this link came in, or write to <a href="mailto:wcorridan@fundbughq.net?subject=' + encodeURIComponent('A 30-minute FundBug walkthrough') + '">wcorridan@fundbughq.net</a>.</p></div>'
       + '<p class="note">FundBug, funding intelligence for nonprofits, the Berkshires, Massachusetts. <a href="/nonprofits">What FundBug does</a>. Questions: reply to the email this link came in.</p>';
   }).catch(function () {
     el.innerHTML = '<div class="missing" style="margin-top:20px"><h2>This snapshot is not available</h2><p class="lead" style="margin:8px 0 0">The link may have expired. See what FundBug does at <a href="/nonprofits">fundbug.net/nonprofits</a>.</p></div>';

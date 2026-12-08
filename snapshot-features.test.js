@@ -27,6 +27,11 @@ ok(/VOTES_LIVE = Object\.prototype\.hasOwnProperty\.call\(d, 'summary'\)/.test(h
    'the buttons show only once the API that records them answers (the one that returns the summary)');
 ok(/CHECK = new URLSearchParams\(location\.search\)\.get\('check'\) === '1'/.test(h) && /\(CHECK \? '\?check=true' : ''\)/.test(h),
    'a ?check=1 look asks the API not to count an open');
+ok(/Rather talk it through first\? Will Corridan, who built FundBug, is glad to walk you through it on a 30-minute call/.test(h)
+   && h.indexOf('Start Your Free Trial') < h.indexOf('Rather talk it through first') && /mailto:wcorridan@fundbughq\.net/.test(h),
+   'the page offers the 30-minute call after the trial button, as the email does (Dec 8 2026, Will)');
+ok(/d\.well_known_held \? ' Most of ' \+ esc\(d\.county \|\| 'your county'\) \+ '\\u2019s best-known funders are left out, since you likely know them already\.'/.test(h),
+   'the page says the county\'s best-known funders are left out, only when the sample did so (Dec 8 2026, Will)');
 (async () => {
   // A vote in Will's own look (?check=1, Oct 21 2026: a snapshot shown in a meeting) shows and records nothing.
   const sent = []; global.fetch = (u, o) => { sent.push(u); return Promise.resolve({ ok: true }); };
