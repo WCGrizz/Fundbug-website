@@ -19,7 +19,7 @@
       "@type": "CollectionPage",
       "name": "Small business funding in Massachusetts",
       "description": "Massachusetts small business funding verified against the agencies that run it: state grants, training reimbursement, tax credits and rebates.",
-      "dateModified": "2026-09-09",
+      "dateModified": "2026-12-10",
       "url": "https://fundbug.net/funding/massachusetts",
       "publisher": {
         "@type": "Organization",
@@ -38,23 +38,23 @@
           {
             "@type": "ListItem",
             "position": 2,
-            "name": "Massachusetts Economic Development Incentive Program (EDIP)"
+            "name": "Cyber Resilient Massachusetts Grant Program"
           },
           {
             "@type": "ListItem",
             "position": 3,
-            "name": "Massachusetts Vacant Storefront Program (MVSP)"
+            "name": "Massachusetts Economic Development Incentive Program (EDIP)"
           },
           {
             "@type": "ListItem",
             "position": 4,
-            "name": "Santander X Cultivate Small Business Program and Grants",
-            "url": "https://fundbug.net/programs/santander-x-cultivate-small-business-program-and-grants-c7cb8a13"
+            "name": "Massachusetts Vacant Storefront Program (MVSP)"
           },
           {
             "@type": "ListItem",
             "position": 5,
-            "name": "MassDEP Commercial Refrigeration Grant"
+            "name": "Santander X Cultivate Small Business Program and Grants",
+            "url": "https://fundbug.net/programs/santander-x-cultivate-small-business-program-and-grants-c7cb8a13"
           }
         ]
       }
@@ -125,88 +125,118 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;600;700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
+  /* Dec 10 2026 (Will: "1. yes" to carrying the homepage redesign to the funding pages): summary first in a
+     rounded green panel, the programs as cards, the long explanation behind Read More, pill buttons. */
   :root {
     --ink: #1a1a14; --ink2: #2d2d24; --green: #5a9e52; --green-lt: #7ab870;
-    --green-dk: #3d7a38; --cream: #f7f5f0; --cream2: #ede9e0; --cream3: #e2ddd4;
-    --muted: #8a8578; --muted2: #b5b0a5; --border: #d8d3c8; --white: #ffffff; --red: #c44b2a; --amber: #b07d3a;
+    --green-dk: #3d7a38; --forest: #173a14; --cream: #f7f5f0; --cream2: #ede9e0; --cream3: #e2ddd4;
+    --border: #d8d3c8; --white: #ffffff; --amber: #8a5a1c;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--cream); color: var(--ink); font-family: 'Jost', sans-serif; font-size: 16px; line-height: 1.65; }
-  .wrap { max-width: 760px; margin: 0 auto; padding: 0 24px 80px; }
-  header { padding: 24px 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--border); }
-  .brand { font-family: 'Fraunces', serif; font-size: 19px; font-weight: 700; color: var(--green-dk); text-decoration: none; display: inline-flex; align-items: center; gap: 9px; }
+  body { margin: 0; background: var(--cream); color: var(--ink); font-family: 'Jost', sans-serif; font-size: 17px; line-height: 1.6; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px 64px; }
+  header { padding: 20px 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .brand { font-family: 'Fraunces', serif; font-size: 20px; font-weight: 700; color: var(--green-dk); text-decoration: none; display: inline-flex; align-items: center; gap: 9px; }
   .brand-logo { width: 32px; height: 32px; object-fit: contain; }
-  .brand-tag { font-family: 'Jost', sans-serif; font-size: 12px; font-weight: 400; color: var(--muted); letter-spacing: .01em; border-left: 1px solid var(--border); padding-left: 9px; margin-left: 2px; }
-  .head-cta { display: inline-block; background: var(--green); color: #fff; font-family: 'Jost', sans-serif; font-weight: 600; font-size: 14px; text-decoration: none; padding: 9px 18px; border-radius: 7px; white-space: nowrap; }
-  .head-cta:hover { background: var(--green-dk); }
-  @media (max-width: 560px) { .brand-tag { display: none; } }
-  .crumbs { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--green-dk); margin: 32px 0 10px; }
-  .crumbs a { color: var(--green-dk); text-decoration: none; }
+  .brand-tag { font-family: 'Jost', sans-serif; font-size: 14px; font-weight: 400; color: var(--ink2); border-left: 1px solid var(--border); padding-left: 10px; margin-left: 2px; }
+  .pill { display: inline-block; font-family: 'Jost', sans-serif; font-weight: 600; font-size: 16px; text-decoration: none; padding: 12px 24px; border-radius: 999px; white-space: nowrap; transition: transform .15s, box-shadow .15s; }
+  .pill:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(0,0,0,.15); }
+  .pill.green { background: var(--green-dk); color: #fff; }
+  .pill.white { background: #fff; color: var(--forest); }
+  @media (max-width: 640px) { .brand-tag { display: none; } header .pill { padding: 10px 16px; font-size: 15px; } }
+  .panel { border-radius: 32px; padding: 52px 48px; color: #fff; position: relative; overflow: hidden;
+    background: radial-gradient(ellipse 70% 70% at 85% 0%, #4f9a48 0%, transparent 70%), linear-gradient(160deg, #24521f 0%, #102c0e 100%); }
+  .crumbs { font-size: 14px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #b9e3b2; margin: 0 0 14px; }
+  .crumbs a { color: #b9e3b2; text-decoration: none; }
   .crumbs a:hover { text-decoration: underline; }
-  h1 { font-family: 'Fraunces', serif; font-size: 34px; font-weight: 700; line-height: 1.18; letter-spacing: -0.01em; margin: 0 0 20px; }
-  h2 { font-family: 'Fraunces', serif; font-size: 22px; font-weight: 600; margin: 40px 0 14px; }
-  h3 { font-family: 'Fraunces', serif; font-size: 18px; font-weight: 600; margin: 0 0 6px; }
-  h3 a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--green-lt); }
-  h3 a:hover { color: var(--green-dk); }
-  p { color: var(--ink2); margin: 0 0 14px; }
-  .updated { font-size: 13px; color: var(--muted); margin: -6px 0 22px; }
-  .card { background: var(--white); border: 1px solid var(--border); border-radius: 10px; padding: 20px 22px; margin: 0 0 14px; }
-  .card .meta { font-size: 13px; color: var(--muted); margin: 0 0 8px; }
-  .card .meta span + span::before { content: " \00b7 "; color: var(--muted2); }
-  .card p { font-size: 15px; margin: 0; }
-  .card .cost { font-size: 13px; color: var(--amber); margin-top: 6px; }
-  .wall { margin-top: 28px; background: var(--ink); border-radius: 12px; padding: 30px 28px; text-align: center; }
-  .wall .count { font-family: 'Fraunces', serif; font-size: 40px; font-weight: 700; color: #fff; line-height: 1; margin-bottom: 6px; }
-  .wall p { color: var(--muted2); font-size: 14px; margin: 0 0 18px; }
-  .wall a { display: inline-block; background: var(--green); color: #fff; font-weight: 600; font-size: 15px; text-decoration: none; padding: 13px 28px; border-radius: 7px; }
-  .wall-terms { font-size: 12px; color: var(--muted); margin-top: 12px; }
-  .closer { margin-top: 40px; padding: 24px 26px; background: var(--white); border: 1px solid var(--border); border-radius: 12px; display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
-  .closer p { margin: 0; font-size: 15px; flex: 1 1 300px; }
-  .closer a { display: inline-block; background: var(--green); color: #fff; font-weight: 600; font-size: 15px; text-decoration: none; padding: 12px 24px; border-radius: 7px; white-space: nowrap; }
-  .closer a:hover { background: var(--green-dk); }
-  .faq h3 { font-family: 'Jost', sans-serif; font-size: 16px; font-weight: 600; margin: 18px 0 4px; }
-  .faq p { font-size: 15px; }
-  .related { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--border); }
-  .related-label { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
-  .related a { display: inline-block; color: var(--green-dk); text-decoration: none; font-weight: 500; font-size: 14px; padding: 6px 14px 6px 0; }
-  .related a:hover { text-decoration: underline; }
-  footer { margin-top: 48px; font-size: 12px; color: var(--muted); }
-  .verify-note { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  h1 { font-family: 'Jost', sans-serif; font-size: clamp(34px, 5vw, 54px); font-weight: 600; line-height: 1.06; letter-spacing: -.02em; margin: 0 0 18px; max-width: 760px; }
+  .lead { font-size: 20px; line-height: 1.5; color: #e8f3e5; max-width: 680px; margin: 0 0 26px; }
+  .lead b { color: #fff; }
+  .updated { font-size: 15px; color: #d6ead2; margin: 18px 0 0; }
+  h2 { font-family: 'Jost', sans-serif; font-size: clamp(26px, 3.4vw, 36px); font-weight: 600; letter-spacing: -.015em; margin: 56px 0 20px; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .card { background: var(--white); border: 1px solid var(--border); border-radius: 24px; padding: 26px 26px 24px; box-shadow: 0 10px 30px rgba(20,40,18,.05); }
+  .kind { display: inline-block; font-size: 14px; font-weight: 600; color: var(--forest); background: #e3f1df; border-radius: 999px; padding: 4px 12px; margin-bottom: 12px; }
+  h3 { font-family: 'Jost', sans-serif; font-size: 21px; font-weight: 600; line-height: 1.25; margin: 0 0 8px; }
+  h3 a { color: var(--ink); text-decoration: none; }
+  h3 a:hover { color: var(--green-dk); text-decoration: underline; }
+  .card .meta { font-size: 15px; color: var(--ink2); font-weight: 500; margin: 0 0 10px; }
+  .card .meta span + span::before { content: " \00b7 "; }
+  .card p { font-size: 15px; color: var(--ink2); margin: 0; }
+  .card .cost { font-size: 14px; color: var(--amber); margin-top: 8px; }
+  .wall { margin-top: 22px; border-radius: 28px; padding: 40px 32px; text-align: center; color: #fff;
+    background: radial-gradient(ellipse 70% 80% at 50% 0%, #4f9a48 0%, transparent 70%), linear-gradient(160deg, #24521f 0%, #0f2a0d 100%); }
+  .wall .count { font-family: 'Jost', sans-serif; font-size: 52px; font-weight: 600; line-height: 1; margin-bottom: 8px; }
+  .wall p { color: #e8f3e5; font-size: 17px; max-width: 640px; margin: 0 auto 22px; }
+  .wall-terms { font-size: 15px; color: #d6ead2; margin-top: 14px; }
+  details.more { background: var(--white); border: 1px solid var(--border); border-radius: 24px; padding: 6px 26px; margin-top: 18px; }
+  details.more summary { cursor: pointer; font-weight: 600; font-size: 18px; padding: 16px 0; list-style: none; }
+  details.more summary::after { content: " +"; color: var(--green-dk); }
+  details.more[open] summary::after { content: " \2212"; }
+  details.more p { color: var(--ink2); margin: 0 0 16px; }
+  .faq details { background: var(--white); border: 1px solid var(--border); border-radius: 20px; padding: 0 24px; margin-bottom: 12px; }
+  .faq summary { cursor: pointer; font-weight: 600; font-size: 17px; padding: 18px 0; }
+  .faq details p { font-size: 16px; color: var(--ink2); margin: 0 0 18px; }
+  .closer { margin-top: 40px; padding: 28px 30px; background: var(--white); border: 1px solid var(--border); border-radius: 28px; display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+  .closer p { margin: 0; font-size: 17px; flex: 1 1 300px; color: var(--ink2); }
+  .related { margin-top: 40px; }
+  .related-label { font-size: 15px; font-weight: 600; color: var(--ink); margin-bottom: 12px; }
+  .related a { display: inline-block; color: var(--forest); background: var(--white); border: 1px solid var(--border); text-decoration: none; font-weight: 500; font-size: 15px; padding: 8px 16px; border-radius: 999px; margin: 0 8px 10px 0; }
+  .related a:hover { border-color: var(--green-dk); }
+  footer { margin-top: 48px; font-size: 14px; color: var(--ink2); }
+  .verify-note { font-size: 14px; color: var(--ink2); margin-top: 8px; }
+  .cards > .card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .faq summary, details.more summary { list-style: none; }
+  .faq summary::-webkit-details-marker, details.more summary::-webkit-details-marker { display: none; }
+  .faq summary { display: flex; justify-content: space-between; gap: 16px; }
+  .faq summary::after { content: "+"; color: var(--green-dk); font-size: 22px; line-height: 1; }
+  .faq details[open] summary::after { content: "\2212"; }
+  @media (max-width: 520px) { .panel .pill, .wall .pill { white-space: normal; text-align: center; display: block; } }
+  @media (max-width: 760px) { .cards { grid-template-columns: 1fr; } .panel { padding: 36px 24px; border-radius: 24px; } }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <a class="brand" href="https://fundbug.net/"><img src="https://fundbug.net/fundbug_logo.png" alt="FundBug" class="brand-logo">FundBug<span class="brand-tag">Funding intelligence for small businesses</span></a>
-    <a class="head-cta" href="https://fundbug.net/signup?src=hub-massachusetts-header">Get started</a>
+    <a class="pill green" href="https://fundbug.net/signup?src=hub-massachusetts-header">Start Your Free Trial</a>
   </header>
 
-  <div class="crumbs"><a href="https://fundbug.net/programs/">Funding by location</a> &rsaquo; Massachusetts</div>
-  <h1>Small business funding in Massachusetts</h1>
-  <div class="updated">Verified against the administering organizations. Last updated September 9, 2026.</div>
-
-  <p>Massachusetts spreads its business funding across half a dozen agencies that mostly do not talk to each other. The Massachusetts Office of Business Development handles the Economic Development Incentive Program and the Vacant Storefront credits, both decided by the Economic Assistance Coordinating Council on a quarterly calendar. MassDevelopment runs the capital-side programs: Brownfields, PACE financing, the manufacturing energy collaborative and, when it reopens, Biz-M-Power. Commonwealth Corporation administers the Workforce Training Fund, which nearly every for-profit employer in the state is already paying into through unemployment insurance. The Department of Agricultural Resources runs its own annual grant cycle for farms and food businesses, and the Mass Save sponsors (Eversource, National Grid, Cape Light Compact) pay for equipment upgrades that most owners never claim.</p>
-  <p>The pattern that catches people is the calendar. Most of these programs run in rounds, with application windows of a few weeks that open once a quarter or once a year, and the state does not send reminders. A program that is closed today is usually not gone; it is between rounds. The list below is a sample of what the database holds for Massachusetts. The rest are matched to your business after you tell us what you do and where you are.</p>
+  <section class="panel">
+    <div class="crumbs"><a href="https://fundbug.net/programs/">Funding by location</a> &rsaquo; Massachusetts</div>
+    <h1>Small business funding in Massachusetts</h1>
+    <p class="lead"><b>125 active programs</b> for Massachusetts businesses: 53 grants, 7 tax credits, 14 loans and financing, 13 rebates and 38 free resources and technical assistance. Each one checked against the organization that runs it.</p>
+    <a class="pill white" href="https://fundbug.net/signup?src=hub-massachusetts-hero">See What Your Business Qualifies For</a>
+    <div class="updated">Verified against the administering organizations. Last updated December 10, 2026.</div>
+  </section>
 
   <h2>Programs for Massachusetts businesses</h2>
-  <div class="card"><h3><a href="/programs/commonwealth-corp-workforce-training-fund-express-program-c431cf54">Commonwealth Corp Workforce Training Fund — Express Program</a></h3><div class="meta"><span>Grant</span><span>Up to $15,000/year</span><span>Rolling</span></div><p>The Workforce Training Fund&#x27;s Express Program reimburses Massachusetts employers for approved employee training, up to $15,000 per company each calendar year. Reimbursement is capped at $300 per instructional hour and $3,000 per employee per course.</p></div>
-  <div class="card"><h3>Massachusetts Economic Development Incentive Program (EDIP)</h3><div class="meta"><span>Tax Credit</span><span>Typically $10,000 to $15,000 per job created, higher in Gateway Cities, rural and small towns, and priority sectors</span><span>Quarterly — next application deadline November 4, 2026 for the December 16 EACC meeting; then February 10, 2027 and May 12, 2027</span></div><p>State tax credits of roughly $10,000 to $15,000 per new full-time job, lifted for Gateway Cities, rural towns and priority sectors, and refundable if the award exceeds what you owe. The EACC votes quarterly; applications close about six weeks before each meeting.</p></div>
-  <div class="card"><h3>Massachusetts Vacant Storefront Program (MVSP)</h3><div class="meta"><span>Tax Credit</span><span>Up to $50,000 in refundable tax credits per municipality, allocated to one or more businesses at the municipality&#x27;s discretion</span><span>Municipalities applied by June 3, 2026 for 2027 credits; the EACC begins accepting business applications at its June 2027 meeting, and access expires after the final 2027 meeting &middot; Next opens June 1, 2027</span></div><p>Refundable credits of up to $50,000 per municipality for a business that fills a storefront empty for six months or more. The town applies, not the business, so the first call is to your municipal planning or economic development office.</p></div>
-  <div class="card"><h3><a href="/programs/santander-x-cultivate-small-business-program-and-grants-c7cb8a13">Santander X Cultivate Small Business Program and Grants</a></h3><div class="meta"><span>Grant</span><span>Up to $20,000</span><span>Annual round; applications typically open in spring &middot; Next opens November 1, 2026</span></div><p>A free 12-week business program for early-stage food businesses, taught virtually by Babson College faculty, with grants of $2,500 guaranteed on completion and up to $20,000 for selected participants. Aimed at founders in low-to-moderate income neighborhoods. Applications open in the fall.</p></div>
-  <div class="card"><h3>MassDEP Commercial Refrigeration Grant</h3><div class="meta"><span>Grant</span><span>Up to $200K (EJ communities); up to $150K (all others)</span><span>Rolling — first-come first-served until $1,919,341 pool exhausted</span></div><p>MassDEP reimburses retail food businesses that install ultra-low-GWP refrigeration, up to $150,000 for conversions ($200,000 in environmental justice communities). First come, first served until the pool runs out.</p></div>
+  <div class="cards">
+  <div class="card"><div class="kind">Grant</div><h3><a href="/programs/commonwealth-corp-workforce-training-fund-express-program-c431cf54">Commonwealth Corp Workforce Training Fund — Express Program</a></h3><div class="meta"><span>Up to $15,000/year</span><span>Rolling</span></div><p>The Workforce Training Fund&#x27;s Express Program reimburses Massachusetts employers for approved employee training, up to $15,000 per company each calendar year. Reimbursement is capped at $300 per instructional hour and $3,000 per employee per course.</p></div>
+  <div class="card"><div class="kind">Grant</div><h3>Cyber Resilient Massachusetts Grant Program</h3><div class="meta"><span>Up to one-third of the cost of CyberTrust Massachusetts services, for up to three years</span><span>Rolling</span></div><p>Massachusetts pays up to one-third of the cost of cybersecurity monitoring from CyberTrust Massachusetts, a nonprofit security operations center, for up to three years. Small businesses, nonprofits and towns get a scope of work from CyberTrust first, then are reimbursed after they spend. Rolling until the money runs out.</p></div>
+  <div class="card"><div class="kind">Tax Credit</div><h3>Massachusetts Economic Development Incentive Program (EDIP)</h3><div class="meta"><span>Typically $10,000 to $15,000 per job created, higher in Gateway Cities, rural and small towns, and priority sectors</span><span>Quarterly: next application deadline February 10, 2027, for the March 24, 2027 EACC meeting; then May 12, 2027</span></div><p>State tax credits of roughly $10,000 to $15,000 per new full-time job, lifted for Gateway Cities, rural towns and priority sectors, and refundable if the award exceeds what you owe. The EACC votes quarterly; applications close about six weeks before each meeting.</p></div>
+  <div class="card"><div class="kind">Tax Credit</div><h3>Massachusetts Vacant Storefront Program (MVSP)</h3><div class="meta"><span>Up to $50,000 in refundable tax credits per municipality, allocated to one or more businesses at the municipality&#x27;s discretion</span><span>Municipalities applied by June 3, 2026 for 2027 credits; the EACC begins accepting business applications at its March 2027 meeting, and access expires after the final 2027 meeting</span></div><p>Refundable credits of up to $50,000 per municipality for a business that fills a storefront empty for six months or more. The town applies, not the business, so the first call is to your municipal planning or economic development office.</p></div>
+  <div class="card"><div class="kind">Grant</div><h3><a href="/programs/santander-x-cultivate-small-business-program-and-grants-c7cb8a13">Santander X Cultivate Small Business Program and Grants</a></h3><div class="meta"><span>Up to $20,000</span><span>Spring cohort applications accepted November through January; Fall cohort applications March through June</span></div><p>A free 12-week business program for early-stage food businesses, taught virtually by Babson College faculty, with grants of $2,500 guaranteed on completion and up to $20,000 for selected participants. Aimed at founders in low-to-moderate income neighborhoods. Applications open in the fall.</p></div>
+  </div>
 
   <div class="wall">
-    <div class="count">113</div>
-    <p>more active programs for Massachusetts businesses, including 47 grants, 8 tax credits, 11 loans and financing, 13 rebates and 34 free resources and technical assistance. Tell FundBug what you do, where you are and who owns the business, and twice a month you get a digest of the ones you actually qualify for, with deadlines before they pass.</p>
-    <a href="https://fundbug.net/signup?src=hub-massachusetts">See what your business qualifies for &rarr;</a>
+    <div class="count">120</div>
+    <p>more active programs for Massachusetts businesses, including 50 grants, 5 tax credits, 14 loans and financing, 13 rebates and 38 free resources and technical assistance. Tell FundBug what you do, where you are and who owns the business, and twice a month you get a digest of the ones you actually qualify for, with deadlines before they pass.</p>
+    <a class="pill white" href="https://fundbug.net/signup?src=hub-massachusetts">See What Your Business Qualifies For &rarr;</a>
     <div class="wall-terms">Free for 14 days, then $20 a month. Cancel anytime.</div>
   </div>
 
-  <div class="faq"><h2>Common questions</h2><h3>Are there grants for small businesses in Massachusetts?</h3><p>Yes, though most state grants are aimed at a purpose rather than at businesses in general: hiring and training (the Workforce Training Fund), farm and food infrastructure (MDAR), energy equipment (Mass Save), and site cleanup (Brownfields). General-purpose cash grants are rarer and usually come from corporate or nonprofit programs that Massachusetts businesses can also apply to.</p><h3>What is the easiest Massachusetts program to qualify for?</h3><p>For any employer with W-2 staff, the Workforce Training Fund Express Program reimburses up to $15,000 a year for approved training courses, applications are rolling, and eligibility is close to automatic for for-profit businesses with 100 or fewer Massachusetts employees.</p><h3>Do I need to be in a Gateway City?</h3><p>No, but it helps for some programs. EDIP awards are larger in Gateway Cities, rural areas and small towns, and the Housing Development Incentive Program is limited to Gateway Cities. Most other programs are statewide.</p><h3>How does FundBug know which programs are actually open?</h3><p>Every program in the database is checked against the administering agency&#x27;s own page, not news coverage or aggregator listings, and rechecked on a schedule. Programs that have closed a round are marked as between rounds rather than dropped.</p></div>
+  <details class="more">
+    <summary>How funding works in Massachusetts</summary>
+    <p>Massachusetts spreads its business funding across half a dozen agencies that mostly do not talk to each other. The Massachusetts Office of Business Development handles the Economic Development Incentive Program and the Vacant Storefront credits, both decided by the Economic Assistance Coordinating Council on a quarterly calendar. MassDevelopment runs the capital-side programs: Brownfields, PACE financing, the manufacturing energy collaborative and, when it reopens, Biz-M-Power. Commonwealth Corporation administers the Workforce Training Fund, which nearly every for-profit employer in the state is already paying into through unemployment insurance. The Department of Agricultural Resources runs its own annual grant cycle for farms and food businesses, and the Mass Save sponsors (Eversource, National Grid, Cape Light Compact) pay for equipment upgrades that most owners never claim.</p>
+    <p>The pattern that catches people is the calendar. Most of these programs run in rounds, with application windows of a few weeks that open once a quarter or once a year, and the state does not send reminders. A program that is closed today is usually not gone; it is between rounds. The list below is a sample of what the database holds for Massachusetts. The rest are matched to your business after you tell us what you do and where you are.</p>
+  </details>
+
+  <div class="faq"><h2>Common questions</h2><details><summary>Are there grants for small businesses in Massachusetts?</summary><p>Yes, though most state grants are aimed at a purpose rather than at businesses in general: hiring and training (the Workforce Training Fund), farm and food infrastructure (MDAR), energy equipment (Mass Save), and site cleanup (Brownfields). General-purpose cash grants are rarer and usually come from corporate or nonprofit programs that Massachusetts businesses can also apply to.</p></details><details><summary>What is the easiest Massachusetts program to qualify for?</summary><p>For any employer with W-2 staff, the Workforce Training Fund Express Program reimburses up to $15,000 a year for approved training courses, applications are rolling, and eligibility is close to automatic for for-profit businesses with 100 or fewer Massachusetts employees.</p></details><details><summary>Do I need to be in a Gateway City?</summary><p>No, but it helps for some programs. EDIP awards are larger in Gateway Cities, rural areas and small towns, and the Housing Development Incentive Program is limited to Gateway Cities. Most other programs are statewide.</p></details><details><summary>How does FundBug know which programs are actually open?</summary><p>Every program in the database is checked against the administering agency&#x27;s own page, not news coverage or aggregator listings, and rechecked on a schedule. Programs that have closed a round are marked as between rounds rather than dropped.</p></details></div>
 
   <div class="closer">
     <p><strong>Stop finding out too late.</strong> Programs in Massachusetts open and close on their own schedules, and nobody sends a reminder. FundBug does.</p>
-    <a href="https://fundbug.net/signup?src=hub-massachusetts-closer">Start free &rarr;</a>
+    <a class="pill green" href="https://fundbug.net/signup?src=hub-massachusetts-closer">Start Your Free Trial &rarr;</a>
   </div>
 
   <div class="related"><div class="related-label">Funding elsewhere</div><a href="/funding/berkshire-county-ma">Berkshire County</a><a href="/funding/pioneer-valley-ma">Pioneer Valley</a><a href="/funding/boston-ma">Boston</a><a href="/programs/">All locations</a></div>

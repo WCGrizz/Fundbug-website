@@ -19,7 +19,7 @@
       "@type": "CollectionPage",
       "name": "Small business funding in Rhode Island",
       "description": "Rhode Island small business funding verified against the agencies that run it: workforce training grants, energy rebates, tax credits and Commerce RI programs",
-      "dateModified": "2026-09-09",
+      "dateModified": "2026-12-10",
       "url": "https://fundbug.net/funding/rhode-island",
       "publisher": {
         "@type": "Organization",
@@ -126,88 +126,118 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;600;700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
+  /* Dec 10 2026 (Will: "1. yes" to carrying the homepage redesign to the funding pages): summary first in a
+     rounded green panel, the programs as cards, the long explanation behind Read More, pill buttons. */
   :root {
     --ink: #1a1a14; --ink2: #2d2d24; --green: #5a9e52; --green-lt: #7ab870;
-    --green-dk: #3d7a38; --cream: #f7f5f0; --cream2: #ede9e0; --cream3: #e2ddd4;
-    --muted: #8a8578; --muted2: #b5b0a5; --border: #d8d3c8; --white: #ffffff; --red: #c44b2a; --amber: #b07d3a;
+    --green-dk: #3d7a38; --forest: #173a14; --cream: #f7f5f0; --cream2: #ede9e0; --cream3: #e2ddd4;
+    --border: #d8d3c8; --white: #ffffff; --amber: #8a5a1c;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--cream); color: var(--ink); font-family: 'Jost', sans-serif; font-size: 16px; line-height: 1.65; }
-  .wrap { max-width: 760px; margin: 0 auto; padding: 0 24px 80px; }
-  header { padding: 24px 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--border); }
-  .brand { font-family: 'Fraunces', serif; font-size: 19px; font-weight: 700; color: var(--green-dk); text-decoration: none; display: inline-flex; align-items: center; gap: 9px; }
+  body { margin: 0; background: var(--cream); color: var(--ink); font-family: 'Jost', sans-serif; font-size: 17px; line-height: 1.6; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px 64px; }
+  header { padding: 20px 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .brand { font-family: 'Fraunces', serif; font-size: 20px; font-weight: 700; color: var(--green-dk); text-decoration: none; display: inline-flex; align-items: center; gap: 9px; }
   .brand-logo { width: 32px; height: 32px; object-fit: contain; }
-  .brand-tag { font-family: 'Jost', sans-serif; font-size: 12px; font-weight: 400; color: var(--muted); letter-spacing: .01em; border-left: 1px solid var(--border); padding-left: 9px; margin-left: 2px; }
-  .head-cta { display: inline-block; background: var(--green); color: #fff; font-family: 'Jost', sans-serif; font-weight: 600; font-size: 14px; text-decoration: none; padding: 9px 18px; border-radius: 7px; white-space: nowrap; }
-  .head-cta:hover { background: var(--green-dk); }
-  @media (max-width: 560px) { .brand-tag { display: none; } }
-  .crumbs { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--green-dk); margin: 32px 0 10px; }
-  .crumbs a { color: var(--green-dk); text-decoration: none; }
+  .brand-tag { font-family: 'Jost', sans-serif; font-size: 14px; font-weight: 400; color: var(--ink2); border-left: 1px solid var(--border); padding-left: 10px; margin-left: 2px; }
+  .pill { display: inline-block; font-family: 'Jost', sans-serif; font-weight: 600; font-size: 16px; text-decoration: none; padding: 12px 24px; border-radius: 999px; white-space: nowrap; transition: transform .15s, box-shadow .15s; }
+  .pill:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(0,0,0,.15); }
+  .pill.green { background: var(--green-dk); color: #fff; }
+  .pill.white { background: #fff; color: var(--forest); }
+  @media (max-width: 640px) { .brand-tag { display: none; } header .pill { padding: 10px 16px; font-size: 15px; } }
+  .panel { border-radius: 32px; padding: 52px 48px; color: #fff; position: relative; overflow: hidden;
+    background: radial-gradient(ellipse 70% 70% at 85% 0%, #4f9a48 0%, transparent 70%), linear-gradient(160deg, #24521f 0%, #102c0e 100%); }
+  .crumbs { font-size: 14px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: #b9e3b2; margin: 0 0 14px; }
+  .crumbs a { color: #b9e3b2; text-decoration: none; }
   .crumbs a:hover { text-decoration: underline; }
-  h1 { font-family: 'Fraunces', serif; font-size: 34px; font-weight: 700; line-height: 1.18; letter-spacing: -0.01em; margin: 0 0 20px; }
-  h2 { font-family: 'Fraunces', serif; font-size: 22px; font-weight: 600; margin: 40px 0 14px; }
-  h3 { font-family: 'Fraunces', serif; font-size: 18px; font-weight: 600; margin: 0 0 6px; }
-  h3 a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--green-lt); }
-  h3 a:hover { color: var(--green-dk); }
-  p { color: var(--ink2); margin: 0 0 14px; }
-  .updated { font-size: 13px; color: var(--muted); margin: -6px 0 22px; }
-  .card { background: var(--white); border: 1px solid var(--border); border-radius: 10px; padding: 20px 22px; margin: 0 0 14px; }
-  .card .meta { font-size: 13px; color: var(--muted); margin: 0 0 8px; }
-  .card .meta span + span::before { content: " \00b7 "; color: var(--muted2); }
-  .card p { font-size: 15px; margin: 0; }
-  .card .cost { font-size: 13px; color: var(--amber); margin-top: 6px; }
-  .wall { margin-top: 28px; background: var(--ink); border-radius: 12px; padding: 30px 28px; text-align: center; }
-  .wall .count { font-family: 'Fraunces', serif; font-size: 40px; font-weight: 700; color: #fff; line-height: 1; margin-bottom: 6px; }
-  .wall p { color: var(--muted2); font-size: 14px; margin: 0 0 18px; }
-  .wall a { display: inline-block; background: var(--green); color: #fff; font-weight: 600; font-size: 15px; text-decoration: none; padding: 13px 28px; border-radius: 7px; }
-  .wall-terms { font-size: 12px; color: var(--muted); margin-top: 12px; }
-  .closer { margin-top: 40px; padding: 24px 26px; background: var(--white); border: 1px solid var(--border); border-radius: 12px; display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
-  .closer p { margin: 0; font-size: 15px; flex: 1 1 300px; }
-  .closer a { display: inline-block; background: var(--green); color: #fff; font-weight: 600; font-size: 15px; text-decoration: none; padding: 12px 24px; border-radius: 7px; white-space: nowrap; }
-  .closer a:hover { background: var(--green-dk); }
-  .faq h3 { font-family: 'Jost', sans-serif; font-size: 16px; font-weight: 600; margin: 18px 0 4px; }
-  .faq p { font-size: 15px; }
-  .related { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--border); }
-  .related-label { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
-  .related a { display: inline-block; color: var(--green-dk); text-decoration: none; font-weight: 500; font-size: 14px; padding: 6px 14px 6px 0; }
-  .related a:hover { text-decoration: underline; }
-  footer { margin-top: 48px; font-size: 12px; color: var(--muted); }
-  .verify-note { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  h1 { font-family: 'Jost', sans-serif; font-size: clamp(34px, 5vw, 54px); font-weight: 600; line-height: 1.06; letter-spacing: -.02em; margin: 0 0 18px; max-width: 760px; }
+  .lead { font-size: 20px; line-height: 1.5; color: #e8f3e5; max-width: 680px; margin: 0 0 26px; }
+  .lead b { color: #fff; }
+  .updated { font-size: 15px; color: #d6ead2; margin: 18px 0 0; }
+  h2 { font-family: 'Jost', sans-serif; font-size: clamp(26px, 3.4vw, 36px); font-weight: 600; letter-spacing: -.015em; margin: 56px 0 20px; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .card { background: var(--white); border: 1px solid var(--border); border-radius: 24px; padding: 26px 26px 24px; box-shadow: 0 10px 30px rgba(20,40,18,.05); }
+  .kind { display: inline-block; font-size: 14px; font-weight: 600; color: var(--forest); background: #e3f1df; border-radius: 999px; padding: 4px 12px; margin-bottom: 12px; }
+  h3 { font-family: 'Jost', sans-serif; font-size: 21px; font-weight: 600; line-height: 1.25; margin: 0 0 8px; }
+  h3 a { color: var(--ink); text-decoration: none; }
+  h3 a:hover { color: var(--green-dk); text-decoration: underline; }
+  .card .meta { font-size: 15px; color: var(--ink2); font-weight: 500; margin: 0 0 10px; }
+  .card .meta span + span::before { content: " \00b7 "; }
+  .card p { font-size: 15px; color: var(--ink2); margin: 0; }
+  .card .cost { font-size: 14px; color: var(--amber); margin-top: 8px; }
+  .wall { margin-top: 22px; border-radius: 28px; padding: 40px 32px; text-align: center; color: #fff;
+    background: radial-gradient(ellipse 70% 80% at 50% 0%, #4f9a48 0%, transparent 70%), linear-gradient(160deg, #24521f 0%, #0f2a0d 100%); }
+  .wall .count { font-family: 'Jost', sans-serif; font-size: 52px; font-weight: 600; line-height: 1; margin-bottom: 8px; }
+  .wall p { color: #e8f3e5; font-size: 17px; max-width: 640px; margin: 0 auto 22px; }
+  .wall-terms { font-size: 15px; color: #d6ead2; margin-top: 14px; }
+  details.more { background: var(--white); border: 1px solid var(--border); border-radius: 24px; padding: 6px 26px; margin-top: 18px; }
+  details.more summary { cursor: pointer; font-weight: 600; font-size: 18px; padding: 16px 0; list-style: none; }
+  details.more summary::after { content: " +"; color: var(--green-dk); }
+  details.more[open] summary::after { content: " \2212"; }
+  details.more p { color: var(--ink2); margin: 0 0 16px; }
+  .faq details { background: var(--white); border: 1px solid var(--border); border-radius: 20px; padding: 0 24px; margin-bottom: 12px; }
+  .faq summary { cursor: pointer; font-weight: 600; font-size: 17px; padding: 18px 0; }
+  .faq details p { font-size: 16px; color: var(--ink2); margin: 0 0 18px; }
+  .closer { margin-top: 40px; padding: 28px 30px; background: var(--white); border: 1px solid var(--border); border-radius: 28px; display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+  .closer p { margin: 0; font-size: 17px; flex: 1 1 300px; color: var(--ink2); }
+  .related { margin-top: 40px; }
+  .related-label { font-size: 15px; font-weight: 600; color: var(--ink); margin-bottom: 12px; }
+  .related a { display: inline-block; color: var(--forest); background: var(--white); border: 1px solid var(--border); text-decoration: none; font-weight: 500; font-size: 15px; padding: 8px 16px; border-radius: 999px; margin: 0 8px 10px 0; }
+  .related a:hover { border-color: var(--green-dk); }
+  footer { margin-top: 48px; font-size: 14px; color: var(--ink2); }
+  .verify-note { font-size: 14px; color: var(--ink2); margin-top: 8px; }
+  .cards > .card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .faq summary, details.more summary { list-style: none; }
+  .faq summary::-webkit-details-marker, details.more summary::-webkit-details-marker { display: none; }
+  .faq summary { display: flex; justify-content: space-between; gap: 16px; }
+  .faq summary::after { content: "+"; color: var(--green-dk); font-size: 22px; line-height: 1; }
+  .faq details[open] summary::after { content: "\2212"; }
+  @media (max-width: 520px) { .panel .pill, .wall .pill { white-space: normal; text-align: center; display: block; } }
+  @media (max-width: 760px) { .cards { grid-template-columns: 1fr; } .panel { padding: 36px 24px; border-radius: 24px; } }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <a class="brand" href="https://fundbug.net/"><img src="https://fundbug.net/fundbug_logo.png" alt="FundBug" class="brand-logo">FundBug<span class="brand-tag">Funding intelligence for small businesses</span></a>
-    <a class="head-cta" href="https://fundbug.net/signup?src=hub-rhode-island-header">Get started</a>
+    <a class="pill green" href="https://fundbug.net/signup?src=hub-rhode-island-header">Start Your Free Trial</a>
   </header>
 
-  <div class="crumbs"><a href="https://fundbug.net/programs/">Funding by location</a> &rsaquo; Rhode Island</div>
-  <h1>Small business funding in Rhode Island</h1>
-  <div class="updated">Verified against the administering organizations. Last updated September 9, 2026.</div>
-
-  <p>Rhode Island's business funding is concentrated in two places most owners never look. The Governor's Workforce Board pays for training: Incumbent Worker Training reimburses 50 to 100 percent of the cost of training people you already employ, up to $25,000 a year, and Work Immersion covers half to three quarters of an intern's wages. Rhode Island Energy pays for equipment: lighting, HVAC, foodservice, water heaters and lab refrigeration all carry instant discounts applied at the distributor with no rebate form, and the Small Business Direct Install program covers up to 70 percent of an efficiency retrofit after a free site visit. Rhode Island Commerce runs the rest, including the Qualified Jobs Incentive Tax Credit at $7,500 or more per job for up to ten years, the Innovate RI Fund for companies chasing federal SBIR awards, and a grant that reimburses up to $20,000 of efficiency work identified by an energy audit.</p>
-  <p>The pattern worth knowing: Rhode Island has comparatively few open-ended cash grants and a lot of money attached to specific actions, so the question is rarely whether you qualify for something and usually which action you were going to take anyway. If you are hiring, training, buying equipment or upgrading a space, there is probably money attached to it. The programs below are a sample. The count underneath is everything else on file for a Rhode Island business.</p>
+  <section class="panel">
+    <div class="crumbs"><a href="https://fundbug.net/programs/">Funding by location</a> &rsaquo; Rhode Island</div>
+    <h1>Small business funding in Rhode Island</h1>
+    <p class="lead"><b>80 active programs</b> for Rhode Island businesses: 44 grants, 6 tax credits, 4 loans and financing, 7 rebates and 19 free resources and technical assistance. Each one checked against the organization that runs it.</p>
+    <a class="pill white" href="https://fundbug.net/signup?src=hub-rhode-island-hero">See What Your Business Qualifies For</a>
+    <div class="updated">Verified against the administering organizations. Last updated December 10, 2026.</div>
+  </section>
 
   <h2>Programs for Rhode Island businesses</h2>
-  <div class="card"><h3><a href="/programs/incumbent-worker-training-grants-32058739">Incumbent Worker Training Grants</a></h3><div class="meta"><span>Grant</span><span>Up to $25,000</span><span>Rolling</span></div><p>Rhode Island reimburses 50 to 100 percent of the cost of training people you already employ, up to $25,000 a year per employer. Rolling applications through the Governor's Workforce Board, and the reimbursement rate rises for smaller employers.</p></div>
-  <div class="card"><h3><a href="/programs/rhode-island-small-business-energy-efficiency-grant-program-3ea352ae">Rhode Island Small Business Energy Efficiency Grant Program</a></h3><div class="meta"><span>Grant</span><span>Up to $20,000</span><span>Rolling</span></div><p>Rhode Island Commerce reimburses up to $20,000 of energy efficiency work, provided the measures come out of an energy audit first. The audit is the gate, so book that before planning the spend.</p></div>
-  <div class="card"><h3>Work Immersion</h3><div class="meta"><span>Grant</span><span>Up to $24,000 annually</span><span>Rolling</span></div><p>Rhode Island covers 50 or 75 percent of the wages you pay an intern or a returning worker, up to $24,000 a year. Open to students, unemployed and underemployed adults, and new or returning workers.</p></div>
-  <div class="card"><h3>Qualified Jobs Incentive Tax Credit</h3><div class="meta"><span>Tax Credit</span><span>$7,500 or more depending on number of jobs created</span><span>Rolling</span></div><p>A Rhode Island tax credit of $7,500 or more per new job, claimable annually for up to ten years, scaled by how many jobs you create. Rolling, through Rhode Island Commerce.</p></div>
-  <div class="card"><h3><a href="/programs/santander-x-cultivate-small-business-program-and-grants-c7cb8a13">Santander X Cultivate Small Business Program and Grants</a></h3><div class="meta"><span>Grant</span><span>Up to $20,000</span><span>Annual round; applications typically open in spring &middot; Next opens November 1, 2026</span></div><p>A free 12-week business program for early-stage food businesses, taught virtually by Babson College faculty, with grants of $2,500 guaranteed on completion and up to $20,000 for selected participants. Aimed at founders in low-to-moderate income neighborhoods. Applications open in the fall.</p></div>
+  <div class="cards">
+  <div class="card"><div class="kind">Grant</div><h3><a href="/programs/incumbent-worker-training-grants-32058739">Incumbent Worker Training Grants</a></h3><div class="meta"><span>Up to $25,000</span><span>Rolling</span></div><p>Rhode Island reimburses 50 to 100 percent of the cost of training people you already employ, up to $25,000 a year per employer. Rolling applications through the Governor's Workforce Board, and the reimbursement rate rises for smaller employers.</p></div>
+  <div class="card"><div class="kind">Grant</div><h3><a href="/programs/rhode-island-small-business-energy-efficiency-grant-program-3ea352ae">Rhode Island Small Business Energy Efficiency Grant Program</a></h3><div class="meta"><span>Up to $20,000</span><span>Rolling</span></div><p>Rhode Island Commerce reimburses up to $20,000 of energy efficiency work, provided the measures come out of an energy audit first. The audit is the gate, so book that before planning the spend.</p></div>
+  <div class="card"><div class="kind">Grant</div><h3>Work Immersion</h3><div class="meta"><span>Up to $24,000 annually</span><span>Rolling</span></div><p>Rhode Island covers 50 or 75 percent of the wages you pay an intern or a returning worker, up to $24,000 a year. Open to students, unemployed and underemployed adults, and new or returning workers.</p></div>
+  <div class="card"><div class="kind">Tax Credit</div><h3>Qualified Jobs Incentive Tax Credit</h3><div class="meta"><span>$7,500 or more depending on number of jobs created</span><span>Rolling</span></div><p>A Rhode Island tax credit of $7,500 or more per new job, claimable annually for up to ten years, scaled by how many jobs you create. Rolling, through Rhode Island Commerce.</p></div>
+  <div class="card"><div class="kind">Grant</div><h3><a href="/programs/santander-x-cultivate-small-business-program-and-grants-c7cb8a13">Santander X Cultivate Small Business Program and Grants</a></h3><div class="meta"><span>Up to $20,000</span><span>Spring cohort applications accepted November through January; Fall cohort applications March through June</span></div><p>A free 12-week business program for early-stage food businesses, taught virtually by Babson College faculty, with grants of $2,500 guaranteed on completion and up to $20,000 for selected participants. Aimed at founders in low-to-moderate income neighborhoods. Applications open in the fall.</p></div>
+  </div>
 
   <div class="wall">
-    <div class="count">71</div>
-    <p>more active programs for Rhode Island businesses, including 36 grants, 7 tax credits, 3 loans and financing, 8 rebates and 17 free resources and technical assistance. Tell FundBug what you do, where you are and who owns the business, and twice a month you get a digest of the ones you actually qualify for, with deadlines before they pass.</p>
-    <a href="https://fundbug.net/signup?src=hub-rhode-island">See what your business qualifies for &rarr;</a>
+    <div class="count">75</div>
+    <p>more active programs for Rhode Island businesses, including 40 grants, 5 tax credits, 4 loans and financing, 7 rebates and 19 free resources and technical assistance. Tell FundBug what you do, where you are and who owns the business, and twice a month you get a digest of the ones you actually qualify for, with deadlines before they pass.</p>
+    <a class="pill white" href="https://fundbug.net/signup?src=hub-rhode-island">See What Your Business Qualifies For &rarr;</a>
     <div class="wall-terms">Free for 14 days, then $20 a month. Cancel anytime.</div>
   </div>
 
-  <div class="faq"><h2>Common questions</h2><h3>Does Rhode Island have grants for small businesses?</h3><p>Yes, though most are attached to a specific action rather than open-ended. Workforce training reimbursement through the Governor&#x27;s Workforce Board and energy efficiency grants through Rhode Island Commerce are the most broadly available. Sector-specific funding exists for construction, healthcare, technology and exporters.</p><h3>What is the easiest Rhode Island program to qualify for?</h3><p>For an employer with staff, Incumbent Worker Training Grants reimburse 50 to 100 percent of eligible training costs up to $25,000 a year, and applications are rolling. For any business with a commercial electric account, the Rhode Island Energy instant rebates need no application at all; the discount is applied by the distributor.</p><h3>Are Aquidneck Island and Newport County businesses covered?</h3><p>Yes. Every statewide program applies across Rhode Island, and FundBug tracks county and municipal programs separately when they exist.</p><h3>Do I have to be a Rhode Island Energy customer?</h3><p>For the instant equipment rebates and the Direct Install program, yes, on a commercial or industrial rate. The Commerce and Workforce Board programs have no utility requirement.</p></div>
+  <details class="more">
+    <summary>How funding works in Rhode Island</summary>
+    <p>Rhode Island's business funding is concentrated in two places most owners never look. The Governor's Workforce Board pays for training: Incumbent Worker Training reimburses 50 to 100 percent of the cost of training people you already employ, up to $25,000 a year, and Work Immersion covers half to three quarters of an intern's wages. Rhode Island Energy pays for equipment: lighting, HVAC, foodservice, water heaters and lab refrigeration all carry instant discounts applied at the distributor with no rebate form, and the Small Business Direct Install program covers up to 70 percent of an efficiency retrofit after a free site visit. Rhode Island Commerce runs the rest, including the Qualified Jobs Incentive Tax Credit at $7,500 or more per job for up to ten years, the Innovate RI Fund for companies chasing federal SBIR awards, and a grant that reimburses up to $20,000 of efficiency work identified by an energy audit.</p>
+    <p>The pattern worth knowing: Rhode Island has comparatively few open-ended cash grants and a lot of money attached to specific actions, so the question is rarely whether you qualify for something and usually which action you were going to take anyway. If you are hiring, training, buying equipment or upgrading a space, there is probably money attached to it. The programs below are a sample. The count underneath is everything else on file for a Rhode Island business.</p>
+  </details>
+
+  <div class="faq"><h2>Common questions</h2><details><summary>Does Rhode Island have grants for small businesses?</summary><p>Yes, though most are attached to a specific action rather than open-ended. Workforce training reimbursement through the Governor&#x27;s Workforce Board and energy efficiency grants through Rhode Island Commerce are the most broadly available. Sector-specific funding exists for construction, healthcare, technology and exporters.</p></details><details><summary>What is the easiest Rhode Island program to qualify for?</summary><p>For an employer with staff, Incumbent Worker Training Grants reimburse 50 to 100 percent of eligible training costs up to $25,000 a year, and applications are rolling. For any business with a commercial electric account, the Rhode Island Energy instant rebates need no application at all; the discount is applied by the distributor.</p></details><details><summary>Are Aquidneck Island and Newport County businesses covered?</summary><p>Yes. Every statewide program applies across Rhode Island, and FundBug tracks county and municipal programs separately when they exist.</p></details><details><summary>Do I have to be a Rhode Island Energy customer?</summary><p>For the instant equipment rebates and the Direct Install program, yes, on a commercial or industrial rate. The Commerce and Workforce Board programs have no utility requirement.</p></details></div>
 
   <div class="closer">
     <p><strong>Stop finding out too late.</strong> Programs in Rhode Island open and close on their own schedules, and nobody sends a reminder. FundBug does.</p>
-    <a href="https://fundbug.net/signup?src=hub-rhode-island-closer">Start free &rarr;</a>
+    <a class="pill green" href="https://fundbug.net/signup?src=hub-rhode-island-closer">Start Your Free Trial &rarr;</a>
   </div>
 
   
