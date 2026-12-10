@@ -377,7 +377,7 @@ footer { background: var(--ink); border-top: 1px solid rgba(255,255,255,.08); pa
       </ul>
       <a class="btn-primary" data-trial="/nonprofit-signup" href="/nonprofit-signup">Start Your Free Trial</a>
       <p class="closed-note" data-closed-note hidden>FundBug for nonprofits is not open to new signups yet. Check back soon.</p>
-      <p class="hero-price">14 days free, then $45 a month or $450 a year.</p>
+      <p class="hero-price">14 days free, then $45 a month in Massachusetts, or $25 a month in other states.</p>
     </div>
     <!-- The sample digest beside the headline is off for now (Will, Oct 15 2026: he did not like how it looked at
          the top). The sample further down the page stays. -->
@@ -408,7 +408,25 @@ footer { background: var(--ink); border-top: 1px solid rgba(255,255,255,.08); pa
             <div class="mail-kicker">Your Funding Digest</div>
           </div>
           <div class="mail-body">
-            <div class="mail-section-title">Funders To Know</div>
+            <!-- Dec 10 2026 (Will: the funder page sample ran far longer than this one): a New Matches entry too, in the
+                 order a real digest has them (np_digest: New Matches, then Funders To Know), so the two columns match. -->
+            <div class="mail-section-title">New Matches</div>
+            <div class="mail-section-note">Programs and rounds that may fit your organization, best fit first. Check each one's eligibility on its own site before you apply.</div>
+            <div class="mail-card">
+              <div class="mail-title">Sample Arts Council Youth Project Grants</div>
+              <div><span class="pill solid">Opportunity</span><span class="pill">Massachusetts</span><span class="pill">Open Application Round</span></div>
+              <div class="mail-line">$2,500 to $10,000</div>
+              <div class="mail-line">Deadline: March 2, 2027</div>
+              <div class="mail-why">This round funds arts projects for young people led by Massachusetts nonprofits, and its guidelines name out-of-school programs for middle schoolers as a priority. Your after-school arts classes in Pittsfield are that kind of program, and your budget is within the round's limit.</div>
+              <div class="mail-next">Apply online by March 2; the application asks for a project budget and two work samples.</div>
+              <div class="mail-links">
+                <span class="main">Program Website →</span>
+                <span>+ Save To Tracker</span>
+                <span>− Not A Fit</span>
+                <span>👍 Good Match</span>
+              </div>
+            </div>
+            <div class="mail-section-title" style="margin-top:28px">Funders To Know</div>
             <div class="mail-section-note">Foundations that fit your work, and how to approach them.</div>
             <div class="mail-card">
               <div class="mail-title">Sample Family Foundation</div>
@@ -469,59 +487,13 @@ footer { background: var(--ink); border-top: 1px solid rgba(255,255,255,.08); pa
               </svg>
             </div>
 
-            <div class="line"><h5>Its Latest Grants</h5>
-              <svg viewBox="0 0 360 230" role="img" aria-label="Its latest grants by size" style="width:100%;height:auto;display:block">
-              <line x1="10" x2="350" y1="208" y2="208" style="stroke:var(--border)"></line>
-              <line x1="131.0" x2="131.0" y1="12" y2="208" style="stroke:var(--border);stroke-dasharray:2 4"></line>
-              <text x="131.0" y="224" text-anchor="middle" style="font:16px Jost,sans-serif;fill:var(--ink)">$5K</text>
-              <line x1="222.5" x2="222.5" y1="12" y2="208" style="stroke:var(--border);stroke-dasharray:2 4"></line>
-              <text x="222.5" y="224" text-anchor="middle" style="font:16px Jost,sans-serif;fill:var(--ink)">$10K</text>
-              <line x1="343.6" x2="343.6" y1="12" y2="208" style="stroke:var(--border);stroke-dasharray:2 4"></line>
-              <text x="343.6" y="224" text-anchor="end" style="font:16px Jost,sans-serif;fill:var(--ink)">$25K</text>
-              <text x="10" y="24" style="font:500 16px Jost,sans-serif;fill:var(--ink)">First-time grantees (6)</text>
-              <text x="10" y="114" style="font:500 16px Jost,sans-serif;fill:var(--ink)">Repeat grantees (10)</text>
-              <circle cx="131.0" cy="41.2" r="6" style="fill:var(--green-lt);fill-opacity:.8;stroke:var(--white);stroke-width:.8"><title>Sample Watershed Council, Lee: $5,000</title></circle>
-              <circle cx="39.5" cy="42.1" r="6" style="fill:var(--green-lt);fill-opacity:.8;stroke:var(--white);stroke-width:.8"><title>Sample Arts Collective, Pittsfield: $2,500</title></circle>
-              <circle cx="101.5" cy="45.9" r="6" style="fill:var(--green-lt);fill-opacity:.8;stroke:var(--white);stroke-width:.8"><title>Sample Food Pantry, Adams: $4,000</title></circle>
-              <circle cx="184.6" cy="81.6" r="6" style="fill:var(--green-lt);fill-opacity:.8;stroke:var(--white);stroke-width:.8"><title>Sample Literacy Project, Great Barrington: $7,500</title></circle>
-              <circle cx="131.0" cy="48.2" r="6" style="fill:var(--green-lt);fill-opacity:.8;stroke:var(--white);stroke-width:.8"><title>Sample Garden Network, Kinderhook, NY: $5,000</title></circle>
-              <circle cx="222.5" cy="79.8" r="6" style="fill:var(--green-lt);fill-opacity:.8;stroke:var(--white);stroke-width:.8"><title>Sample Music School, Hudson, NY: $10,000</title></circle>
-              <circle cx="246.6" cy="146.1" r="6" style="fill:var(--green-dk);fill-opacity:.8;stroke:var(--white);stroke-width:.8"><title>Sample Youth Theater, Pittsfield: $12,000</title></circle>
-              <circle cx="222.5" cy="151.7" r="6" style="fill:var(--green-dk);fill-opacity:.8;stroke:var(--white);stroke-width:.8"><title>Sample Community Kitchen, North Adams: $10,000</title></circle>
-              <circle cx="184.6" cy="162.9" r="6" style="fill:var(--green-dk);fill-opacity:.8;stroke:var(--white);stroke-width:.8"><title>Sample Housing Partners, Holyoke: $7,500</title></circle>
-              <circle cx="193.1" cy="150.8" r="6" style="fill:var(--green-dk);fill-opacity:.8;stroke:var(--white);stroke-width:.8"><title>Sample Senior Center, Westfield: $8,000</title></circle>
-              <circle cx="222.5" cy="155.4" r="6" style="fill:var(--green-dk);fill-opacity:.8;stroke:var(--white);stroke-width:.8"><title>Sample History Museum, Williamstown: $10,000</title></circle>
-              <circle cx="246.6" cy="170.8" r="6" style="fill:var(--green-dk);fill-opacity:.8;stroke:var(--white);stroke-width:.8"><title>Sample Clinic, Pittsfield: $12,000</title></circle>
-              <circle cx="252.0" cy="156.9" r="6" style="fill:var(--green-dk);fill-opacity:.8;stroke:var(--white);stroke-width:.8"><title>Sample Library Friends, Bennington, VT: $12,500</title></circle>
-              <circle cx="276.1" cy="148.9" r="6" style="fill:var(--green-dk);fill-opacity:.8;stroke:var(--white);stroke-width:.8"><title>Sample Land Trust, Sheffield: $15,000</title></circle>
-              <circle cx="296.5" cy="147.4" r="6" style="fill:var(--green-dk);fill-opacity:.8;stroke:var(--white);stroke-width:.8"><title>Sample Boys and Girls Club, Springfield: $17,500</title></circle>
-              <circle cx="320.5" cy="144.4" r="6" style="fill:var(--green-dk);fill-opacity:.8;stroke:var(--white);stroke-width:.8"><title>Sample Dance Studio, Becket: $21,000</title></circle>
-              <line x1="131.0" x2="131.0" y1="30" y2="92" style="stroke:var(--ink);stroke-width:3"></line>
-              <line x1="246.6" x2="246.6" y1="120" y2="182" style="stroke:var(--ink);stroke-width:3"></line>
-              </svg>
-              <p>Each dot is one grant in its 2024 filing. The black line marks the typical grant: $5,000 for first-time grantees, $12,000 for repeat grantees. Most of them (10 of 16) went to organizations in your county.</p>
-            </div>
-
-            <div class="line"><h5>Grantees</h5>
-              <div class="gp-scopes"><span class="gp-scope on">Berkshire County (48)</span><span class="gp-scope">MA (61)</span><span class="gp-scope">All States (78)</span></div>
-              <div class="gp-table"><table>
-                <thead><tr><th>Name</th><th>Town</th><th class="num">Amount</th></tr></thead>
-                <tbody>
-                  <tr><td>Sample Youth Theater</td><td>Pittsfield</td><td class="num">$12,000</td></tr>
-                  <tr><td>Sample Community Kitchen</td><td>North Adams</td><td class="num">$10,000</td></tr>
-                  <tr><td>Sample Literacy Project</td><td>Great Barrington</td><td class="num">$7,500</td></tr>
-                  <tr><td>Sample Watershed Council</td><td>Lee</td><td class="num">$5,000</td></tr>
-                </tbody>
-              </table></div>
-            </div>
-
             <div class="line"><h5>How To Apply</h5>
               <p class="section-text">Accepts applications.
 How: Letter of inquiry first.
 What to send: A one-page letter describing the organization and the project.
 Deadlines: March 1 and September 1 (as filed for 2024)</p>
             </div>
-            <p class="fp-more">The full page also shows its grant range and grant sizes, its total giving each year, the subjects of its grantees, the contact on file, and the pages from its own website.</p>
+            <p class="fp-more">The full page also shows its latest grants, every grantee by county and town, its grant range and grant sizes, its total giving each year, the subjects of its grantees, the contact on file, and the pages from its own website.</p>
           </div>
         </div>
       </div>
@@ -684,39 +656,43 @@ Deadlines: March 1 and September 1 (as filed for 2024)</p>
 <section class="pricing-section" id="pricing">
   <div class="centered">
     <div class="section-eyebrow">Pricing</div>
-    <h2 class="section-title">One Service, Two Ways To Pay</h2>
-    <p class="section-subtitle">Try it free for 14 days. Cancel before your trial ends and you pay nothing.</p>
+    <h2 class="section-title">Two Plans, By Where You Work</h2>
+    <p class="section-subtitle">Try either free for 14 days. Your plan follows your state, and you choose monthly or yearly when you sign up.</p>
   </div>
   <div class="pricing-wrapper">
-    <div class="pricing-card">
-      <div class="pricing-name">Monthly</div>
+    <div class="pricing-card featured">
+      <div class="pricing-badge">Massachusetts</div>
+      <div class="pricing-name">Local Advantage</div>
       <div class="pricing-price"><sup>$</sup>45</div>
-      <div class="pricing-period">per month · cancel anytime</div>
+      <div class="pricing-period">per month, or $450 a year (two months free)</div>
       <ul class="pricing-features">
         <li>Digest on the 1st and 3rd Tuesday of every month</li>
         <li>Up to five new Opportunities and five funders to know in each digest</li>
+        <li>Local and state programs, community foundations and family foundations near you</li>
         <li>A full write-up of why each one fits</li>
         <li>Funder pages built from IRS filings</li>
-        <li>Tracker with your saved deadlines, in your own calendar</li>
-        <li>Funding Plan, with your individual donor list</li>
+        <li>Tracker, Funding Plan and help drafting applications</li>
         <li>Funding Landscape for your county</li>
         <li>Your whole team on one account</li>
-        <li>Not A Fit, with reasons, so matches improve</li>
       </ul>
       <a class="btn-primary" data-trial="/nonprofit-signup?plan=monthly" href="/nonprofit-signup?plan=monthly">Start Your Free Trial</a>
-      <div class="pricing-trial">14-day free trial</div>
+      <div class="pricing-trial">14-day free trial · <a href="/nonprofit-signup?plan=annual" data-trial="/nonprofit-signup?plan=annual">or pay yearly</a></div>
     </div>
-    <div class="pricing-card featured">
-      <div class="pricing-badge">Best Value: Two Months Free</div>
-      <div class="pricing-name">Annual</div>
-      <div class="pricing-price"><sup>$</sup>450</div>
-      <div class="pricing-period">per year · two months free</div>
+    <div class="pricing-card">
+      <div class="pricing-badge">Other States</div>
+      <div class="pricing-name">Basic National Access</div>
+      <div class="pricing-price"><sup>$</sup>25</div>
+      <div class="pricing-period">per month, or $250 a year (two months free)</div>
       <ul class="pricing-features">
-        <li>Everything in the monthly plan</li>
-        <li>Two months free compared with paying monthly</li>
+        <li>The same twice-monthly digest</li>
+        <li>National grant programs and foundations</li>
+        <li>Funders that give in your state, from their IRS filings</li>
+        <li>Tracker, Funding Plan and help drafting applications</li>
+        <li>Your whole team on one account</li>
+        <li>Your $25 price stays the same when we build out your state</li>
       </ul>
-      <a class="btn-primary" data-trial="/nonprofit-signup?plan=annual" href="/nonprofit-signup?plan=annual">Start Your Free Trial</a>
-      <div class="pricing-trial">14-day free trial</div>
+      <a class="btn-primary" data-trial="/nonprofit-signup?plan=monthly" href="/nonprofit-signup?plan=monthly">Start Your Free Trial</a>
+      <div class="pricing-trial">14-day free trial · <a href="/nonprofit-signup?plan=annual" data-trial="/nonprofit-signup?plan=annual">or pay yearly</a></div>
     </div>
   </div>
 </section>
@@ -737,7 +713,7 @@ Deadlines: March 1 and September 1 (as filed for 2024)</p>
       </details>
       <details>
         <summary>Which States Do You Cover?</summary>
-        <p>Organizations in any state can sign up. You'll get national programs and the funders that give in your state. Our local research started in Massachusetts and runs deepest there, so an organization elsewhere gets fewer local matches for now.</p>
+        <p>Organizations in any state can sign up. Our local research started in Massachusetts and runs deepest there. Everywhere else, Basic National Access ($25 a month) brings national programs, the funders that give in your state, and every portal tool. When we build out your state, your price stays the same.</p>
       </details>
       <details>
         <summary>Who Is FundBug For?</summary>
@@ -753,7 +729,7 @@ Deadlines: March 1 and September 1 (as filed for 2024)</p>
       </details>
       <details>
         <summary>What Happens After The Trial?</summary>
-        <p>Your first 14 days are free. If you keep FundBug, your plan starts when the trial ends: $45 a month or $450 a year, whichever you chose. You add a card when you sign up, and it is not charged until the trial ends. Cancel before the trial ends and you pay nothing.</p>
+        <p>Your first 14 days are free. If you keep FundBug, your plan starts when the trial ends: $45 a month or $450 a year in Massachusetts, or $25 a month or $250 a year in other states, whichever you chose. You add a card when you sign up, and it is not charged until the trial ends. Cancel before the trial ends and you pay nothing.</p>
       </details>
       <details>
         <summary>Does FundBug Write Our Applications?</summary>
@@ -774,7 +750,7 @@ Deadlines: March 1 and September 1 (as filed for 2024)</p>
 <!-- CLOSING CALL -->
 <section class="cta-section">
   <h2>Find The Funders That Fit Your Work</h2>
-  <p>14 days free, then $45 a month or $450 a year.</p>
+  <p>14 days free, then $45 a month in Massachusetts, or $25 a month in other states.</p>
   <a class="btn-primary" data-trial="/nonprofit-signup" href="/nonprofit-signup">Start Your Free Trial</a>
   <p class="closed-note" data-closed-note hidden style="margin:12px auto 0">FundBug for nonprofits is not open to new signups yet. Check back soon.</p>
 </section>
