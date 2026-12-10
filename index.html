@@ -878,6 +878,75 @@ body.aud-on .mobile-menu { top: 124px; }
   .nav-hamburger { display: flex; }
   footer { padding: 60px 32px; }
 }
+
+/* ===== Dec 10 2026 redesign, carried from the nonprofit page (Will: "Look at our other pages on the site, and see where we
+   can make similar edits"; live Dec 10 2026): rounded cards, pill buttons, the portal shown in screenshots, pricing before the FAQ. */
+.aud-switch { position: static; }
+nav, body.aud-on nav { top: 0; }
+.section-title { font-family: 'Jost', sans-serif; font-weight: 600; letter-spacing: -.02em; }
+.section-eyebrow::before { display: none; }
+.btn-primary { border-radius: 999px; font-weight: 600; }
+.btn-secondary { border-radius: 999px; }
+.how-section { background: var(--cream); text-align: center; }
+.how-section .section-eyebrow { justify-content: center; }
+.how-section .section-subtitle { margin-left: auto; margin-right: auto; }
+.how-grid { gap: 22px; text-align: left; }
+.how-step { background: var(--white); border: 1px solid var(--border); border-radius: 28px; padding: 34px 30px; box-shadow: 0 10px 30px rgba(20,40,18,.06); }
+.step-connector { display: none; }
+.step-num { font-family: 'Jost', sans-serif; font-size: 16px; font-weight: 600; letter-spacing: 0; color: var(--white); background: #24521f; width: 44px; height: 44px; border-radius: 999px; display: flex; align-items: center; justify-content: center; margin-bottom: 18px; }
+.step-title { font-family: 'Jost', sans-serif; font-size: 22px; font-weight: 600; color: var(--ink) !important; }
+.passport-section { background: var(--cream); }
+.passport-section > .section-eyebrow, .passport-section > .section-title { text-align: center; justify-content: center; }
+.passport-grid { background: var(--white); border-radius: 36px; padding: 56px; box-shadow: 0 10px 40px rgba(20,40,18,.08); }
+.passport-cta { border-radius: 999px; }
+.pp-card { border-radius: 24px; }
+.sf-section { padding: 100px 24px 40px; background: var(--cream); }
+.sf-title { font-family: 'Jost', sans-serif; font-weight: 600; font-size: clamp(32px, 4.2vw, 52px); letter-spacing: -.02em; line-height: 1.08; text-align: center; color: var(--ink); max-width: 860px; margin: 0 auto 16px; }
+.sf-lead { font-family: 'Jost', sans-serif; font-size: 19px; line-height: 1.55; text-align: center; color: var(--ink2); max-width: 640px; margin: 0 auto; }
+.sf-pill { display: inline-block; font-family: 'Jost', sans-serif; font-size: 17px; font-weight: 600; padding: 15px 30px; border-radius: 999px; text-decoration: none; transition: transform .15s, box-shadow .15s; }
+.sf-pill:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(0,0,0,.18); }
+.sf-pill.solid { background: var(--white); color: #173a14; }
+.sf-pill.green { background: var(--green-dk); color: var(--white); }
+.sf-stack { max-width: 1160px; margin: 56px auto 0; }
+.sf-card { position: sticky; border-radius: 36px; padding: 56px 56px 0; margin-bottom: 40px; display: grid; grid-template-columns: 1fr 1.25fr; gap: 40px; align-items: end; min-height: 520px; overflow: hidden; box-shadow: 0 -8px 40px rgba(20,40,18,.18); }
+.sf-card:nth-child(1) { top: 76px; background: linear-gradient(160deg, #24521f, #102c0e); color: var(--white); }
+.sf-card:nth-child(2) { top: 92px; background: linear-gradient(160deg, #f4f9f2, #e1efdc); color: var(--ink); }
+.sf-card:nth-child(3) { top: 108px; background: linear-gradient(160deg, #3d7a38, #24521f); color: var(--white); }
+.sf-card .copy { align-self: center; padding-bottom: 56px; }
+.sf-card .label { font-family: 'Jost', sans-serif; font-size: 14px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; opacity: .85; margin-bottom: 14px; }
+.sf-card h3 { font-family: 'Jost', sans-serif; font-weight: 600; font-size: clamp(28px, 3.2vw, 42px); line-height: 1.1; letter-spacing: -.015em; margin-bottom: 18px; }
+.sf-card p { font-family: 'Jost', sans-serif; font-size: 18px; line-height: 1.6; margin-bottom: 26px; opacity: .95; }
+.sf-card .shot { border-radius: 16px 16px 0 0; overflow: hidden; box-shadow: 0 -6px 30px rgba(0,0,0,.3); }
+.sf-card .shot img { display: block; width: 100%; height: auto; }
+.sf-chips { max-width: 1160px; margin: 8px auto 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.sf-chip { background: var(--white); border: 1px solid var(--border); border-radius: 20px; padding: 20px 22px; font-family: 'Jost', sans-serif; font-size: 15px; line-height: 1.55; color: var(--ink); }
+.sf-chip b { display: block; font-size: 17px; color: #173a14; margin-bottom: 4px; }
+.pricing-card { border-radius: 28px; box-shadow: 0 10px 30px rgba(20,40,18,.07); }
+.pricing-price { font-family: 'Jost', sans-serif; font-weight: 600; }
+.pricing-badge { border-radius: 999px; }
+.pricing-card.featured { background: linear-gradient(160deg, #24521f, #102c0e); border: 0; color: var(--white); }
+.pricing-card.featured .pricing-name { color: #b9e3b2; }
+.pricing-card.featured .pricing-price, .pricing-card.featured .pricing-period, .pricing-card.featured .pricing-saving,
+.pricing-card.featured .pricing-features li, .pricing-card.featured .pricing-trial { color: var(--white); }
+.pricing-card.featured .pricing-features li { border-bottom-color: rgba(255,255,255,.14); }
+.pricing-card.featured .pricing-features li::before { color: #9fdc94; }
+.pricing-card.featured .pricing-badge { background: #9fdc94; color: #102c0e; }
+.pricing-card.featured .btn-primary { background: var(--white); color: #173a14; }
+.faq-inner > .section-eyebrow, .faq-inner > .section-title { text-align: center; justify-content: center; }
+.faq-item, .faq-item:first-child { background: var(--white); border: 1px solid var(--border); border-radius: 20px; padding: 0 24px; margin-bottom: 12px; }
+.faq-q { font-family: 'Jost', sans-serif; font-weight: 600; font-size: 18px; }
+.sf-close { background: var(--cream); padding: 40px 24px 80px; }
+.sf-close > div { max-width: 1240px; margin: 0 auto; border-radius: 36px; text-align: center; color: var(--white); padding: 72px 32px;
+  background: radial-gradient(ellipse 70% 80% at 50% 0%, #4f9a48 0%, transparent 70%), linear-gradient(160deg, #24521f 0%, #0f2a0d 100%); }
+.sf-close h2 { font-family: 'Jost', sans-serif; font-weight: 600; font-size: clamp(30px, 4vw, 48px); letter-spacing: -.02em; margin-bottom: 14px; }
+.sf-close p { font-family: 'Jost', sans-serif; font-size: 19px; color: #e8f3e5; max-width: 600px; margin: 0 auto 30px; }
+@media (max-width: 860px) {
+  .sf-card { position: static; grid-template-columns: 1fr; padding: 36px 28px 0; min-height: 0; }
+  .sf-card .copy { padding-bottom: 0; }
+  .sf-chips { grid-template-columns: 1fr 1fr; }
+  .passport-grid { padding: 32px 24px; border-radius: 24px; }
+}
+@media (max-width: 520px) { .sf-chips { grid-template-columns: 1fr; } }
 </style>
   <meta property="og:type" content="website">
   <meta property="og:title" content="FundBug: Grants, Loans and Tax Credits Matched to Your Business">
@@ -1044,139 +1113,28 @@ body.aud-on .mobile-menu { top: 124px; }
 </section>
 
 <!-- FEATURES -->
-<section class="features-section" id="features">
-  <div class="section-eyebrow">What you get</div>
-  <h2 class="section-title">Built around your business</h2>
-  <p class="section-subtitle">Every part of FundBug is designed around one question: what funding programs fit this specific business, right now?</p>
-
-  <div class="feat-list">
-
-    <div class="feat-row">
-      <div class="feat-icon-wrap">
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="var(--green)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="2" y="5" width="16" height="12" rx="2"/>
-          <path d="M6 5V4a2 2 0 014 0v1M10 5V4a2 2 0 014 0v1"/><path d="M6 11h8M6 14h5"/>
-        </svg>
-      </div>
-      <div class="feat-content">
-        <div class="feat-title">Beyond grants</div>
-        <div class="feat-body">Grants, matching grants, SBA loans, CDFIs, tax credits, corporate programs, state loans. The full spectrum of capital, not just the headline programs everyone already knows about. And these aren't the loans your bank advertises: many are specialized products with below-market rates, credit enhancements, paired grants, or free advisory support alongside the money. And it's not all money: FundBug also surfaces free technical assistance, advisory services, training, and marketing opportunities that put your business in front of new customers.</div>
-      </div>
+<section class="sf-section" id="features">
+  <h2 class="sf-title">Built around your business</h2>
+  <p class="sf-lead">Every part of FundBug answers one question: what funding fits this business, right now?</p>
+  <div class="sf-stack">
+    <div class="sf-card">
+      <div class="copy"><div class="label">My Tracker</div><h3>Keep every opportunity in one place</h3><p>Every program from your digests lands in your tracker. Star the ones you're pursuing, move them from Not Started to Applied to Won, and add grants you found yourself.</p><a class="sf-pill solid" href="/signup">Start Your Free Trial</a></div>
+      <div class="shot"><img src="/img/portal/biz/tracker.webp" alt="" width="1200" height="750" loading="lazy"></div>
     </div>
-
-    <div class="feat-row">
-      <div class="feat-icon-wrap">
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="var(--green)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="4" width="14" height="13" rx="2"/>
-          <path d="M3 8h14M7 2v4M13 2v4"/>
-        </svg>
-      </div>
-      <div class="feat-content">
-        <div class="feat-title">Digest on the 1st and 3rd Tuesday of every month</div>
-        <div class="feat-body">Your best matches, ranked and explained, twice a month on a predictable schedule. Your top grant opportunity always comes first, with everything else ordered by fit and odds.</div>
-      </div>
+    <div class="sf-card">
+      <div class="copy"><div class="label">Capital Stack</div><h3>Plan how a project gets paid for</h3><p>Lay out a project's financing layer by layer, from loans and grants to your own equity, and see what is secured, what is pending and what is still to find.</p><a class="sf-pill green" href="/signup">Start Your Free Trial</a></div>
+      <div class="shot"><img src="/img/portal/biz/capstack.webp" alt="" width="1200" height="750" loading="lazy"></div>
     </div>
-
-    <div class="feat-row">
-      <div class="feat-icon-wrap">
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="var(--green)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="10" cy="10" r="3"/>
-          <path d="M10 3v2M10 15v2M3 10h2M15 10h2M5.05 5.05l1.41 1.41M13.54 13.54l1.41 1.41M5.05 14.95l1.41-1.41M13.54 6.46l1.41-1.41"/>
-        </svg>
-      </div>
-      <div class="feat-content">
-        <div class="feat-title">Personalized matching</div>
-        <div class="feat-body">Every match includes a plain-English explanation written specifically for your business: why you qualify, what to emphasize in your application, and what to watch out for.</div>
-      </div>
+    <div class="sf-card">
+      <div class="copy"><div class="label">Application Drafting</div><h3>Start every application from a draft</h3><p>FundBug drafts answers to the questions nearly every grant asks, such as your business description, use of funds and expected impact, from your Funding Passport. You read, edit and approve every answer.</p><a class="sf-pill solid" href="/signup">Start Your Free Trial</a></div>
+      <div class="shot"><img src="/img/portal/biz/drafting.webp" alt="" width="1200" height="750" loading="lazy"></div>
     </div>
-
-    <div class="feat-row">
-      <div class="feat-icon-wrap">
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="var(--green)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M10 2a6 6 0 016 6c0 4-6 10-6 10S4 12 4 8a6 6 0 016-6z"/>
-          <circle cx="10" cy="8" r="2"/>
-        </svg>
-      </div>
-      <div class="feat-content">
-        <div class="feat-title">Human-vetted programs</div>
-        <div class="feat-body">We go through thousands of funding programs and leave out the ones a for-profit small business can't use, like nonprofit-only grants and research funding. Every program in our database has been reviewed by a person who confirms it's current.</div>
-      </div>
-    </div>
-
-    <div class="feat-row">
-      <div class="feat-icon-wrap">
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="var(--green)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M4 15l4-4 3 3 5-6"/><path d="M2 17h16"/>
-        </svg>
-      </div>
-      <div class="feat-content">
-        <div class="feat-title">Competition scoring</div>
-        <div class="feat-body">Every program is rated Low, Medium, High, or Lottery so you know what you're walking into before you apply. High-competition programs can still be worth pursuing, since the best-fit grant for your business is sometimes also a popular one. The rating gives you context, not a reason to skip.</div>
-      </div>
-    </div>
-
-    <div class="feat-row">
-      <div class="feat-icon-wrap">
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="var(--green)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="10" cy="10" r="7"/><path d="M10 6v4l3 2"/>
-        </svg>
-      </div>
-      <div class="feat-content">
-        <div class="feat-title">Eligibility confidence score</div>
-        <div class="feat-body">Each match shows whether you likely qualify, partially match, or need to verify a key requirement, so you know before you click where to spend your effort.</div>
-      </div>
-    </div>
-
-    <div class="feat-row">
-      <div class="feat-icon-wrap">
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="var(--green)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="3" width="14" height="14" rx="2"/><path d="M7 8h6M7 11h4"/>
-        </svg>
-      </div>
-      <div class="feat-content">
-        <div class="feat-title">Personalized pre-application forms</div>
-        <div class="feat-body">For any program you're pursuing, FundBug generates tailored draft answers to the standard grant application questions like business description, use of funds, and expected impact, pulled straight from your Funding Passport. It's a head start, not a finished product, yours to refine and submit.</div>
-      </div>
-    </div>
-
-    <div class="feat-row">
-      <div class="feat-icon-wrap">
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="var(--green)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="4" y="2" width="12" height="16" rx="2"/>
-          <circle cx="10" cy="8" r="2.2"/>
-          <path d="M6.5 14a3.5 3.5 0 017 0"/>
-        </svg>
-      </div>
-      <div class="feat-content">
-        <div class="feat-title">Your Funding Passport</div>
-        <div class="feat-body">One profile that powers everything. Build your Funding Passport once, the facts about your business that funding applications always ask for, and every answer sharpens your matches and unlocks programs the basics can't reach. Have a website? One click reads it and fills your Passport in for you.</div>
-      </div>
-    </div>
-
-    <div class="feat-row">
-      <div class="feat-icon-wrap">
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="var(--green)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M9 11l-4 4 4 4"/><path d="M5 15h8a4 4 0 000-8h-1"/>
-        </svg>
-      </div>
-      <div class="feat-content">
-        <div class="feat-title">Interactive program tracker</div>
-        <div class="feat-body">Every program from your digests lives in your subscriber portal. Star the ones you're pursuing, update your status from Not Started to Applied to Won, and keep your pipeline in one place between digests.</div>
-      </div>
-    </div>
-
-    <div class="feat-row">
-      <div class="feat-icon-wrap">
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="var(--green)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M4 10a6 6 0 0112 0"/><path d="M16 10a6 6 0 01-12 0"/><path d="M13 7l3 3-3 3"/>
-        </svg>
-      </div>
-      <div class="feat-content">
-        <div class="feat-title">Continuously updated</div>
-        <div class="feat-body">Programs open and close throughout the year. We track those changes as they happen, so your digest reflects what's open right now, not what was current last quarter.</div>
-      </div>
-    </div>
-
+  </div>
+  <div class="sf-chips">
+    <div class="sf-chip"><b>Beyond grants</b>Specialized loans, tax credits, rebates, corporate programs and free advisory help, not just the headline grants.</div>
+    <div class="sf-chip"><b>Checked by a person</b>Every program is reviewed and kept current as rounds open and close.</div>
+    <div class="sf-chip"><b>Competition scoring</b>Each program is rated Low, Medium, High or Lottery, so you know what you're walking into.</div>
+    <div class="sf-chip"><b>Eligibility confidence</b>Each match says whether you likely qualify or should check a requirement first.</div>
   </div>
 </section>
 
@@ -1194,6 +1152,47 @@ body.aud-on .mobile-menu { top: 124px; }
   </div>
 </section>
 -->
+
+<!-- PRICING -->
+<section class="pricing-section" id="pricing">
+  <div style="text-align:center">
+    <div class="section-eyebrow" style="justify-content:center">Simple pricing</div>
+    <h2 class="section-title">One service. Two ways to pay.</h2>
+    <p class="section-subtitle" style="margin:0 auto">Try it free for 14 days, with no charge until your trial ends. If it surfaces one program worth applying for, it pays for itself many times over.</p>
+  </div>
+  <div class="pricing-wrapper">
+    <div class="pricing-card">
+      <div class="pricing-name">Monthly</div>
+      <div class="pricing-price"><sup>$</sup>20</div>
+      <div class="pricing-period">per month · cancel anytime</div>
+      <ul class="pricing-features">
+        <li>Digest on the 1st and 3rd Tuesday of every month</li>
+        <li>Personalized match scoring</li>
+        <li>Eligibility confidence score per match</li>
+        <li>Human-vetted, continuously updated programs</li>
+        <li>Competition level ratings</li>
+        <li>Interactive program tracker</li>
+        <li>Personalized pre-application forms</li>
+        <li>Referral bonus: 1 free month per paying referral</li>
+      </ul>
+      <a href="/signup?plan=monthly" class="btn-primary" style="width:100%;text-align:center;display:block;">Start Your Free Trial</a>
+      <div class="pricing-trial">14-day free trial · No charge until your trial ends</div>
+    </div>
+    <div class="pricing-card featured">
+      <div class="pricing-badge">Best value: save $40 a year</div>
+      <div class="pricing-name">Annual</div>
+      <div class="pricing-price"><sup>$</sup>200</div>
+      <div class="pricing-period">per year · 2 months free</div>
+      <div class="pricing-saving">You save $40 vs monthly</div>
+      <ul class="pricing-features">
+        <li>Everything in the monthly plan</li>
+        <li>Two months free, $40 less than paying monthly</li>
+      </ul>
+      <a href="/signup?plan=annual" class="btn-primary" style="width:100%;text-align:center;display:block;">Start Your Free Trial</a>
+      <div class="pricing-trial">14-day free trial · No charge until your trial ends</div>
+    </div>
+  </div>
+</section>
 
 <!-- FAQ -->
 <section class="faq-section" id="faq">
@@ -1254,46 +1253,12 @@ body.aud-on .mobile-menu { top: 124px; }
   </div>
 </section>
 
-<!-- PRICING -->
-<section class="pricing-section" id="pricing">
-  <div style="text-align:center">
-    <div class="section-eyebrow" style="justify-content:center">Simple pricing</div>
-    <h2 class="section-title">One service. Two ways to pay.</h2>
-    <p class="section-subtitle" style="margin:0 auto">Try it free for 14 days, with no charge until your trial ends. If it surfaces one program worth applying for, it pays for itself many times over.</p>
-  </div>
-  <div class="pricing-wrapper">
-    <div class="pricing-card">
-      <div class="pricing-name">Monthly</div>
-      <div class="pricing-price"><sup>$</sup>20</div>
-      <div class="pricing-period">per month · cancel anytime</div>
-      <ul class="pricing-features">
-        <li>Digest on the 1st and 3rd Tuesday of every month</li>
-        <li>Personalized match scoring</li>
-        <li>Eligibility confidence score per match</li>
-        <li>Human-vetted, continuously updated programs</li>
-        <li>Competition level ratings</li>
-        <li>Interactive program tracker</li>
-        <li>Personalized pre-application forms</li>
-        <li>Referral bonus: 1 free month per paying referral</li>
-      </ul>
-      <a href="/signup?plan=monthly" class="btn-primary" style="width:100%;text-align:center;display:block;">Start Your Free Trial</a>
-      <div class="pricing-trial">14-day free trial · No charge until your trial ends</div>
-    </div>
-    <div class="pricing-card featured">
-      <div class="pricing-badge">Best value: save $40 a year</div>
-      <div class="pricing-name">Annual</div>
-      <div class="pricing-price"><sup>$</sup>200</div>
-      <div class="pricing-period">per year · 2 months free</div>
-      <div class="pricing-saving">You save $40 vs monthly</div>
-      <ul class="pricing-features">
-        <li>Everything in the monthly plan</li>
-        <li>Two months free, $40 less than paying monthly</li>
-      </ul>
-      <a href="/signup?plan=annual" class="btn-primary" style="width:100%;text-align:center;display:block;">Start Your Free Trial</a>
-      <div class="pricing-trial">14-day free trial · No charge until your trial ends</div>
-    </div>
-  </div>
-</section>
+<!-- CLOSING CALL -->
+<section class="sf-close"><div>
+  <h2>See what your business can get</h2>
+  <p>14 days free. Your first digest arrives right after you sign up, then on the 1st and 3rd Tuesday of every month.</p>
+  <a class="sf-pill solid" href="/signup">Start Your Free Trial</a>
+</div></section>
 
 <footer>
   <div class="footer-inner">
@@ -1354,6 +1319,7 @@ body.aud-on .mobile-menu { top: 124px; }
 function toggleMenu() {
   const btn = document.querySelector('.nav-hamburger');
   const menu = document.getElementById('mobileMenu');
+  menu.style.top = document.querySelector('nav').getBoundingClientRect().bottom + 'px';  /* the bar above the nav scrolls away now */
   const open = menu.classList.toggle('open');
   btn.classList.toggle('open', open);
   btn.setAttribute('aria-expanded', open);
