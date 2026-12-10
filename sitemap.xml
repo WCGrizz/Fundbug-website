@@ -6,6 +6,11 @@
     <changefreq>weekly</changefreq>
   </url>
   <url>
+    <loc>https://fundbug.net/nonprofits</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+  </url>
+  <url>
     <loc>https://fundbug.net/signup</loc>
     <lastmod>2026-09-09</lastmod>
     <changefreq>monthly</changefreq>
