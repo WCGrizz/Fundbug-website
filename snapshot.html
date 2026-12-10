@@ -236,8 +236,8 @@ function program(f) {
       + (anyKnown ? '<p class="lead">A few of these may already fund you: their tax filings list grants to ' + esc(d.name) + '. They are marked, so the new ones stand out.</p>' : '')
       + (programs.length ? '<h2 class="sec">Open Programs</h2><p class="secnote">Programs taking applications now or on a set date, each checked against its own guidelines.</p>' + programs.map(program).join('') : '')
       + (funders.length ? '<h2 class="sec">Funders To Know</h2><p class="secnote">Foundations whose giving fits your work, from their IRS filings and their own websites.'
-        // Dec 8 2026 (Will): the sample holds back the county's best-known funders, which a local director already knows.
-        + (d.well_known_held ? ' Most of ' + esc(d.county || 'your county') + '\u2019s best-known funders are left out, since you likely know them already.' : '')
+        // Dec 10 2026 (Will: "Most of Berkshire County's best-known funders are left out - do not say that"): the page no
+        // longer says the sample holds back the best known, though it still does (np_outreach.SNAPSHOT_WELL_KNOWN).
         + '</p>' + funders.map(card).join('') : '')
       // What FundBug does, in Will's four tasks (Nov 6 2026: "the overall product helps nonprofits with 4 main tasks").
       + '<div class="beyond"><h3>This Is A Sample. A Subscription Is Built Around You.</h3>'

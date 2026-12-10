@@ -30,8 +30,8 @@ ok(/CHECK = new URLSearchParams\(location\.search\)\.get\('check'\) === '1'/.tes
 ok(/Rather talk it through first\? Will Corridan, who built FundBug, is glad to walk you through it on a 30-minute call/.test(h)
    && h.indexOf('Start Your Free Trial') < h.indexOf('Rather talk it through first') && /mailto:wcorridan@fundbughq\.net/.test(h),
    'the page offers the 30-minute call after the trial button, as the email does (Dec 8 2026, Will)');
-ok(/d\.well_known_held \? ' Most of ' \+ esc\(d\.county \|\| 'your county'\) \+ '\\u2019s best-known funders are left out, since you likely know them already\.'/.test(h),
-   'the page says the county\'s best-known funders are left out, only when the sample did so (Dec 8 2026, Will)');
+ok(!/are left out, since you likely know them/.test(h.replace(/\/\/[^\n]*/g, '')),
+   'the page never says the best-known funders are left out (Dec 10 2026, Will: "do not say that")');
 (async () => {
   // A vote in Will's own look (?check=1, Oct 21 2026: a snapshot shown in a meeting) shows and records nothing.
   const sent = []; global.fetch = (u, o) => { sent.push(u); return Promise.resolve({ ok: true }); };
