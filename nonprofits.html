@@ -241,6 +241,15 @@ section[id] { scroll-margin-top: 96px; }
 .pricing-card .btn-primary { display: block; width: 100%; }
 .pricing-trial { font-size: 14px; color: var(--ink); text-align: center; margin-top: 12px; }
 
+/* FundBug Pays For Itself (Dec 15 2026); the rule is in terms.html, Section 8, and fundbug_guarantee.py */
+.pays-section { background: var(--cream); padding: 72px 24px 0; }
+.pays-card { max-width: 860px; margin: 0 auto; background: #e6f1e2; border-radius: 28px; padding: 48px 44px; text-align: center; }
+.pays-card h2 { font-family: 'Jost', sans-serif; font-weight: 600; font-size: clamp(28px, 4vw, 38px); line-height: 1.2; color: var(--ink); margin-bottom: 18px; text-wrap: balance; }
+.pays-card p { font-size: 17px; line-height: 1.75; color: var(--ink); max-width: 660px; margin: 0 auto 16px; }
+.pays-card a { font-size: 16px; font-weight: 600; color: var(--green-dk); }
+.pricing-backed { font-size: 15px; color: var(--ink); text-align: center; margin-top: 8px; text-wrap: balance; }
+.pricing-card.featured .pricing-backed { color: var(--white); }
+
 /* FAQ */
 .faq-section { background: var(--white); }
 .faq-inner { max-width: 760px; margin: 0 auto; }
@@ -722,6 +731,16 @@ Deadlines: March 1 and September 1 (as filed for 2024)</p>
   </div>
 </section>
 
+<!-- FUNDBUG PAYS FOR ITSELF (Will, Dec 15 2026) -->
+<section class="pays-section" id="guarantee">
+  <div class="pays-card">
+    <h2>FundBug Pays For Itself, Or Your Year Is Free</h2>
+    <p>If the grants you win through FundBug in your first year don't add up to what you paid us, we refund every dollar.</p>
+    <p>Nonprofits have hard years. A funding service that didn't earn its keep shouldn't be one more bill in one of them. Apply to at least five opportunities you found in FundBug and log them in your Tracker. If the awards don't cover your subscription, we send your money back.</p>
+    <a href="/terms#guarantee">Read The Guarantee Terms</a>
+  </div>
+</section>
+
 <!-- PRICING -->
 <section class="pricing-section" id="pricing">
   <div class="centered">
@@ -747,6 +766,7 @@ Deadlines: March 1 and September 1 (as filed for 2024)</p>
       </ul>
       <a class="btn-primary" data-trial="/nonprofit-signup" href="/nonprofit-signup">Start Your Free Trial</a>
       <div class="pricing-trial">14-day free trial</div>
+      <div class="pricing-backed">Pays for itself in your first year, or we refund you</div>
     </div>
     <div class="pricing-card">
       <div class="pricing-badge">Other States</div>
@@ -765,6 +785,7 @@ Deadlines: March 1 and September 1 (as filed for 2024)</p>
       </ul>
       <a class="btn-primary" data-trial="/nonprofit-signup" href="/nonprofit-signup">Start Your Free Trial</a>
       <div class="pricing-trial">14-day free trial</div>
+      <div class="pricing-backed">Pays for itself in your first year, or we refund you</div>
     </div>
   </div>
 </section>
@@ -808,8 +829,12 @@ Deadlines: March 1 and September 1 (as filed for 2024)</p>
         <p>It drafts them with you. FundBug writes first drafts of the questions foundations ask most, and of each application's own questions, from your Organization Profile, leaving a placeholder wherever it needs a detail only you know. Prefer to write in your own words? Choose outlines instead. You edit and approve everything, and FundBug never submits anything for you.</p>
       </details>
       <details>
+        <summary>What If FundBug Doesn't Work For Us?</summary>
+        <p>Then you shouldn't pay for it. In your first 12 paid months, apply to at least five grants or funders you found in FundBug and record them in your Tracker. If the grants you win from those applications total less than what you paid FundBug for those 12 months, email us and we'll refund what you paid, in full. Awards announced up to 90 days after your year ends count too. We may ask for the award letter for any grant you won. The full terms are <a href="/terms#guarantee">here</a>.</p>
+      </details>
+      <details>
         <summary>Does FundBug Guarantee I Will Be Funded?</summary>
-        <p>No. FundBug finds funders and programs that fit your work and helps you prepare, but funding decisions belong to each funder, and we cannot promise any grant. Our information comes from funders' own pages and tax filings, which can change, and a funder may ask applicants for things it has not published. Always check a funder's current guidelines before you apply.</p>
+        <p>No. What we guarantee is your subscription: if FundBug doesn't pay for itself in your first year, we refund you. FundBug finds funders and programs that fit your work and helps you prepare, but funding decisions belong to each funder, and we cannot promise any grant. Our information comes from funders' own pages and tax filings, which can change, and a funder may ask applicants for things it has not published. Always check a funder's current guidelines before you apply.</p>
       </details>
       <details>
         <summary>Can I Cancel Anytime?</summary>
