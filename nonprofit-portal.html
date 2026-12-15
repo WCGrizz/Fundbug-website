@@ -814,7 +814,7 @@ details.sec[open]>summary{border-bottom:1px solid var(--border)}
     <div class="top-links" id="topLinks" role="navigation" aria-label="Sections"></div>
     <!-- Find A Funder from any page (Nov 10 2026, Will: yes) -->
     <div class="top-search" role="search">
-      <input id="topQ" type="search" placeholder="Find A Funder" aria-label="Find a funder or program by name" autocomplete="off"
+      <input id="topQ" data-activity="search" type="search" placeholder="Find A Funder" aria-label="Find a funder or program by name" autocomplete="off"
         aria-controls="topHits" aria-expanded="false" oninput="topFind()" onkeydown="topKey(event)" onfocus="topFind()" onblur="setTimeout(topClose, 150)">
       <div class="top-hits" id="topHits" role="listbox" hidden></div>
     </div>
@@ -1066,7 +1066,7 @@ details.sec[open]>summary{border-bottom:1px solid var(--border)}
           <p id="matchesSub">Every listing that may fit this organization, best fit first. Check each one's eligibility on its own site before you apply.</p>
         </div>
         <div class="toolbar">
-          <input id="mSearch" placeholder="Search titles" oninput="drawMatches()">
+          <input id="mSearch" data-activity="search" placeholder="Search titles" oninput="drawMatches()">
           <select id="mKind" onchange="drawMatches()"><option value="">Funders And Opportunities</option><option value="funder">Funders</option><option value="opportunity">Opportunities</option></select>
           <select id="mSource" class="acct-only" onchange="drawMatches()" aria-label="Source"><option value="">Any Source</option><option value="foundation">Foundations</option><option value="government">Government</option><option value="corporate">Corporate</option></select>
           <select id="mWho" onchange="drawMatches()" aria-label="Who can apply"><option value="">Any Applicant</option><option value="public">Open To Towns And Public Agencies</option></select>
@@ -3348,7 +3348,7 @@ function givingSection(p) {
         fmt: d => Math.round(100 * d / all) + '% of dollars'}) + subjectParts(sj)));
   }
   if (deeper.length) out.push(`<details class="more-group"><summary>More About Its Giving (${deeper.length})</summary>${deeper.join('')}</details>`);
-  out.push(line('Grantees', `<div class="gp-scopes" id="gpScopes"></div><input type="search" id="gpSearch" class="gp-search" placeholder="Search by name, town or purpose" aria-label="Search grantees">
+  out.push(line('Grantees', `<div class="gp-scopes" id="gpScopes"></div><input type="search" id="gpSearch" data-activity="search" class="gp-search" placeholder="Search by name, town or purpose" aria-label="Search grantees">
     <div class="gp-table"><table><thead><tr><th>Name</th><th>Year</th><th>Town</th><th class="num">Amount</th><th>Purpose</th></tr></thead><tbody id="gpRows"></tbody></table></div>
     <div id="gpMore"></div>`));
   out.push(`<p class="gp-method">${escHtml(p.method || '')}</p>`);
@@ -4120,5 +4120,6 @@ document.getElementById('pwIn').addEventListener('keydown', e => { if (e.key ===
 <script src="/nonprofit-files.js?v=2026-11-11e"></script>
 <script src="/nonprofit-board.js?v=2026-11-11b"></script>
 <script src="/nonprofit-tour.js?v=2026-11-27"></script>
+<script src="/activity.js?v=2026-12-15" defer></script>
 </body>
 </html>
