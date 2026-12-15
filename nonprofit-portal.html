@@ -3111,7 +3111,7 @@ async function loadListingPage(id, onFile) {
     const apply = [];
     // Worth knowing anyway (Will, Oct 16 2026: "if they can start to build a relationship, that is beneficial and can
     // get you on the grant radar").
-    if (byInvitation) apply.push(`<p>By invitation. Start with a relationship: learn its priorities, follow its news, and ask its staff how it finds the organizations it funds.${f.accepts_unsolicited === false && f.closed_reason ? ' ' + escHtml(filingCase(f.closed_reason)) : ''}</p>`);
+    if (byInvitation) apply.push(`<p>By invitation. Start with a relationship: learn its priorities, follow its news, and ask its staff how it finds the organizations it funds.${f.by_filing ? ' ' + escHtml(f.by_filing) : f.accepts_unsolicited === false && f.closed_reason ? ' ' + escHtml(filingCase(f.closed_reason)) : ''}</p>`);
     else if (f.accepts_unsolicited === true) apply.push('<p>Accepts applications' + (f.application_mode && MODES[f.application_mode] ? ': ' + escHtml(MODES[f.application_mode].toLowerCase()) : '') + '.</p>');
     const {seen, said} = applySaid(f);
     for (const [label, t] of said) { const h = cleanSectionHtml(t); apply.push(`<p><strong>${escHtml(label)}:</strong> ${clampHtml(h, 3, h.replace(/<[^>]+>/g, '').length)}</p>`); }
