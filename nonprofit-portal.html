@@ -3056,6 +3056,8 @@ async function loadListingPage(id, onFile) {
     out.push('<div class="no-site">How to reach it comes from its tax filing: see How To Apply and Contact below.</div>');
   }
   if (L.description) put('overview', line('What It Is', paraHtml(L.description, escHtml)));
+  // Who it is only for, or leaves out, from its own words (Dec 15 2026, approved by Will): said near the top.
+  if ((L.limits || []).length) put('overview', line('Who It Supports', `<p>${L.limits.map(escHtml).join('<br>')}</p>`));
   // Is this funder for us? (Oct 28 2026, Will: "1 through 5"): how it takes requests, its first grant, its giving in
   // the organization's county, its open programs and its website, before any chart.
   if (L.kind === 'funder' && L.funder) {
