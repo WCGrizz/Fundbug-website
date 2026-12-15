@@ -11,7 +11,7 @@ vm.createContext(ctx); vm.runInContext(html.slice(a, b) + '\n;globalThis.__g = g
 const g = x => ctx.__g({state: 'in_year', ends: '2027-03-03', awards_by: '2027-06-01', claim_by: '2027-07-31', applications: 2, needed: 5,
   awarded: 1500, paid: 135, no_amount: 0, ...x});
 ok(ctx.__g(null) === '', 'nothing before the first payment, or when it cannot be read');
-ok(g().includes('2 of 5 applications sent, $1,500 won, $135 paid so far. Your first year ends March 3, 2027.'), 'the year so far');
+ok(g().includes('2 of 5 applications sent, $1,500 won from funders in your digests, $135 paid so far. Your first year ends March 3, 2027.'), 'the year so far');
 ok(g({applications: 8}).includes('5 of 5 applications'), 'never more than five of five');
 ok(g({state: 'can_claim', awarded: 0}).includes('until July 31, 2027') && g({state: 'can_claim'}).includes('mailto:will@fundbug.net'), 'a claim says how and until when');
 ok(g({state: 'waiting'}).includes('decided by June 1, 2027 still count'), 'a pending decision says until when');
@@ -20,6 +20,7 @@ ok(g({no_amount: 1}).includes('Add the amount to your award'), 'an award with no
 ok(/drawTracker\(\);\n  loadGuarantee\(\);/.test(html) && /if \(!el \|\| MODE !== 'account'\) return;/.test(html), 'read after the Tracker is drawn, for a signed-in account only');
 ok(/<p id="guarantee"/.test(terms) && (page.match(/\/terms#guarantee/g) || []).length === 2, 'the page links to the terms section');
 ok(/at least five/.test(page) && /at least five applications/.test(terms) && /within 90 days after/.test(terms) && /up to 90 days after/.test(page), 'five applications and 90 days in both');
+ok(/was never in one of your digests does not count against your refund/.test(terms) && /funders in your FundBug digests/.test(page), 'only a funder a digest sent counts as a win, in both');
 ok(/under the guarantee below/.test(terms) && /not a promise that you will be funded/.test(terms), 'the terms no longer contradict it');
 ok(!/Pays For Itself/.test(rd('index.html')), 'nonprofits only: not on the business page');
 process.exit(fails ? 1 : 0);
