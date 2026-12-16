@@ -1,0 +1,15 @@
+#!/bin/sh
+# Every page test runs before a commit (Dec 16 2026, Will: yes), as the backend's and the review page's do.
+# Turned on with: git config core.hooksPath scripts/hooks   (once per clone)
+cd "$(git rev-parse --show-toplevel)" || exit 1
+n=0
+for t in *.test.js; do
+  if ! out=$(node "$t" 2>&1); then
+    echo "$out" | tail -15
+    echo "Blocked: node $t failed."
+    exit 1
+  fi
+  n=$((n + 1))
+done
+if [ "$n" -eq 0 ]; then echo "Blocked: no page tests were found, so nothing was checked."; exit 1; fi
+echo "$n page tests passed."
