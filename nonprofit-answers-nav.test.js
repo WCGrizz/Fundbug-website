@@ -4,14 +4,14 @@
 // Run: node nonprofit-answers-nav.test.js
 const fs = require('fs');
 const vm = require('vm');
-const js = fs.readFileSync(__dirname + '/answers-nav.js', 'utf8') + '\n' + fs.readFileSync(__dirname + '/nonprofit-drafting.js', 'utf8');
+const js = ['answers-nav.js', 'nonprofit-autosave.js', 'nonprofit-drafting.js'].map(f => fs.readFileSync(__dirname + '/' + f, 'utf8')).join('\n');   // as the page loads them
 const html = fs.readFileSync(__dirname + '/nonprofit-portal.html', 'utf8');
 let fails = 0;
 const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 const els = {};
 const el = id => els[id] || (els[id] = {id, innerHTML: '', textContent: '', style: {}, disabled: false, hidden: false,
   classList: {add() {}, remove() {}, toggle() {}, contains: () => false}, querySelectorAll: () => [], querySelector: () => null, appendChild() {}, scrollIntoView() {}});
-const ctx = {console, document: {getElementById: el, querySelectorAll: () => [], createElement: () => ({hidden: false})}, location: {hash: '#np_who_you_serve', pathname: '/nonprofit/answers'},
+const ctx = {console, document: {addEventListener() {}, getElementById: el, querySelectorAll: () => [], createElement: () => ({hidden: false})}, location: {hash: '#np_who_you_serve', pathname: '/nonprofit/answers'},
   history: {replaceState() {}}, requestAnimationFrame: f => f(), escHtml: s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'),
   window: {addEventListener() {}}, MODE: 'account', NAV_BASE: '/nonprofit'};
 vm.createContext(ctx);

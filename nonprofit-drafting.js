@@ -227,10 +227,9 @@ function openAnswers() { go('answers'); }                 // its own address sin
 async function loadDrafting() {
   if (!(await drPrepare(drStatus))) return;
   drStatus('Loading your answers…');
+  await drAutoFlush('answers');                            // what could not be saved stays in its box through the redraw
   try {
-    drData = await apiFetch('/api/portal/drafts/library');
-    drDirty.clear();
-    renderDrafting();
+    await drAutoHold(async () => { drData = await apiFetch('/api/portal/drafts/library'); renderDrafting(); });
     drStatus('');
   } catch (e) { drStatus(e.message, true); }
 }
@@ -315,12 +314,12 @@ function renderDrafting() {
         <button class="dr-btn danger small" onclick="deleteAnswer('${qt}')">Remove</button>
       </div></div></div>`;
   }).join('');
-  drPutEdits('answers', kept, drMarkDirty);
+  drAutoRedraw(() => { drPutEdits('answers', kept, drMarkDirty); });
   drApply('answers');
   drSizeAll('#drCards');
   if (linked && DR_VIEW.answers.open.has(linked)) { const c = document.getElementById('drc-' + linked); if (c) requestAnimationFrame(() => c.scrollIntoView({block: 'start'})); }
 }
-function drMarkDirty(qt) { drDirty.add(qt); const c = document.getElementById('drc-' + qt); if (c) c.classList.add('dirty'); }
+function drMarkDirty(qt) { drDirty.add(qt); drAutoTyped('answers', qt); const c = document.getElementById('drc-' + qt); if (c) c.classList.add('dirty'); }
 function drCard(qt) {
   const c = document.getElementById('drc-' + qt); if (!c) return null;
   return {label: c.querySelector('.dr-label').value.trim(), question: c.querySelector('.dr-q').value.trim(), answer: c.querySelector('.dr-a').value.trim()};
@@ -348,14 +347,17 @@ async function saveAnswer(qt) {
   if (!c.label) { drStatus('Give the question a name.', true); drCardMsg('drc-' + qt, 'Give the question a name.', true); return; }
   if (!c.question) { drStatus('The question cannot be empty.', true); drCardMsg('drc-' + qt, 'The question cannot be empty.', true); return; }
   drBusy(qt, 'Saving…');
+  await drAutoSettle('answers', qt);
+  drDirty.delete(qt);                                      // what is typed while this is sent marks it changed again
   try {
-    await apiFetch('/api/portal/drafts/library/' + encodeURIComponent(qt), 'PATCH', {label: c.label, question_text: c.question, answer_text: c.answer});
-    drDirty.delete(qt); await loadDrafting(); drStatus('Saved.');
-  } catch (e) { await loadDrafting(); drStatus(e.message, true); drCardMsg('drc-' + qt, e.message, true); }
+    drAutoSaved('answers', qt, await apiFetch('/api/portal/drafts/library/' + encodeURIComponent(qt), 'PATCH', {label: c.label, question_text: c.question, answer_text: c.answer}));
+    await loadDrafting(); drStatus('Saved.');
+  } catch (e) { drMarkDirty(qt); await loadDrafting(); drStatus(e.message, true); drCardMsg('drc-' + qt, e.message, true); }
 }
 async function regenerateAnswer(qt) {
   if (!(await drConfirmReplace(drDirty.has(qt), ((drData && drData.answers || []).find(a => a.question_type === qt) || {}).answer_text))) return;
   drBusy(qt, drIsOutline() ? 'Outlining…' : 'Drafting…');
+  await drAutoSettle('answers', qt);
   drStatus(drIsOutline() ? 'Writing an outline for this question.' : 'Writing a new draft.');
   try {
     await apiFetch('/api/portal/drafts/library/' + encodeURIComponent(qt) + '/regenerate', 'POST', {});
@@ -367,6 +369,7 @@ async function deleteAnswer(qt) {
   const a = (drData && drData.answers || []).find(x => x.question_type === qt);
   if (!(await fbConfirm(`"${a ? a.label : 'This question'}" and its history will be removed. A standard question comes back empty the next time you draft.`, {title: 'Remove This Question?', yes: 'Remove It', danger: true}))) return;
   drBusy(qt, 'Removing…');
+  await drAutoSettle('answers', qt);
   try { await apiFetch('/api/portal/drafts/library/' + encodeURIComponent(qt), 'DELETE'); drDirty.delete(qt); await loadDrafting(); drStatus('Removed.'); }
   catch (e) { await loadDrafting(); drStatus(e.message, true); drCardMsg('drc-' + qt, e.message, true); }
 }
@@ -432,7 +435,7 @@ async function prepListing(groupId, btn) {
   }
 }
 async function backToAnswers() {
-  if (prDirty.size && !(await fbConfirm('You have answers on this application that are not saved. They will be lost if you leave now.', {title: 'Leave Without Saving?', yes: 'Leave Without Saving', no: 'Stay Here'}))) return;
+  if (prDirty.size && !(await drAutoFlush('slots')) && !(await fbConfirm('You have answers on this application that are not saved. They will be lost if you leave now.', {title: 'Leave Without Saving?', yes: 'Leave Without Saving', no: 'Stay Here'}))) return;
   prDirty.clear();
   go('answers/applications');
 }
@@ -453,21 +456,25 @@ function prBase() { return '/api/portal/drafts/program/' + encodeURIComponent(pr
 
 async function loadPrep(pid) {
   if (!(await drPrepare(prStatus))) return;
-  const mine = ++prLoadToken;
-  prPid = pid; prDirty.clear();
+  const mine = ++prLoadToken, again = pid === prPid;
+  if (prPid) await drAutoFlush('slots');                   // the application being left, or this one before it is drawn again
+  if (mine !== prLoadToken) return;
+  if (!again) { prDirty.clear(); document.getElementById('prSlots').innerHTML = ''; }
+  prPid = pid;
   if (!TRACKER) { try { TRACKER = await apiFetch('/api/nonprofit/tracker'); } catch (_) {} }   // the listing's kind for the header
   prStatus('Loading this application…');
-  document.getElementById('prSlots').innerHTML = '';
   try {
-    const data = await apiFetch(prBase());
-    if (mine !== prLoadToken) return;
-    prData = data;
-    renderProgramHeader(prData.program, prData.passport);
-    renderLibraryPicker(prData.library);
-    renderPlan(prData.plan || {});
-    renderRoadmap(prData.roadmap);
-    renderSlots(prData.slots);
-    prStatus('');
+    await drAutoHold(async () => {
+      const data = await apiFetch(prBase());
+      if (mine !== prLoadToken) return;
+      prData = data;
+      renderProgramHeader(prData.program, prData.passport);
+      renderLibraryPicker(prData.library);
+      renderPlan(prData.plan || {});
+      renderRoadmap(prData.roadmap);
+      renderSlots(prData.slots);
+      prStatus('');
+    });
   } catch (e) {
     if (mine !== prLoadToken) return;
     prStatus(e.status === 404 ? 'That funder or program is not in your Tracker.' : e.message, true);
@@ -544,12 +551,15 @@ async function prAddCheckedFromLibrary() {
   else if (done) prStatus(done);
 }
 
+function prShowProgress() {
+  const slots = (prData && prData.slots) || [], answered = slots.filter(s => (s.answer_text || '').trim()).length;
+  document.getElementById('prProgress').textContent = slots.length ? `${answered} of ${slots.length} answered. Your changes save as you type.` : '';
+}
 function renderSlots(slots) {
   slots = slots || [];
   const wrap = document.getElementById('prSlots'), ready = !!(prData && prData.passport && prData.passport.ready);
-  const answered = slots.filter(s => (s.answer_text || '').trim()).length;
   document.getElementById('prToolbar').style.display = slots.length ? 'flex' : 'none';
-  document.getElementById('prProgress').textContent = slots.length ? `${answered} of ${slots.length} answered` : '';
+  prShowProgress();
   const all = document.getElementById('prDraftAllBtn');
   const covered = slots.filter(s => (s.answer_text || '').trim() || (drIsOutline() && (s.outline_text || '').trim())).length;
   all.disabled = !ready || covered === slots.length;
@@ -591,7 +601,7 @@ function renderSlots(slots) {
         <button class="dr-btn danger small" onclick="deleteSlot('${sid}')">Remove</button>
       </div></div></div>`;
   }).join('');
-  drPutEdits('slots', kept, prMarkDirty);
+  drAutoRedraw(() => { drPutEdits('slots', kept, prMarkDirty); });
   drApply('slots');
   drSizeAll('#prSlots');
 }
@@ -620,7 +630,7 @@ function prUseSuggestion(sid) {
   prStatus('Your earlier answer is in the box. Edit it for this application, then press Save.');
 }
 function prHideSuggestion(sid, el) { if ((el.value || '').trim()) { const box = document.getElementById('prsug-' + sid); if (box) box.remove(); } }
-function prMarkDirty(sid) { prDirty.add(sid); const c = document.getElementById('prc-' + sid); if (c) c.classList.add('dirty'); }
+function prMarkDirty(sid) { prDirty.add(sid); drAutoTyped('slots', sid); const c = document.getElementById('prc-' + sid); if (c) c.classList.add('dirty'); }
 function prSlotFields(sid) {
   const c = document.getElementById('prc-' + sid); if (!c) return null;
   return {label: c.querySelector('.dr-label').value.trim(), question: c.querySelector('.dr-q').value.trim(), answer: c.querySelector('.dr-a').value.trim()};
@@ -635,12 +645,15 @@ async function saveSlot(sid) {
   if (!f.label) { prStatus('Give the question a name.', true); drCardMsg('prc-' + sid, 'Give the question a name.', true); return; }
   if (!f.question) { prStatus('The question cannot be empty.', true); drCardMsg('prc-' + sid, 'The question cannot be empty.', true); return; }
   prBusy(sid, 'Saving…');
-  try { await apiFetch(prBase() + '/slots/' + encodeURIComponent(sid), 'PATCH', {label: f.label, question_text: f.question, answer_text: f.answer}); prDirty.delete(sid); await loadPrep(prPid); prStatus('Saved.'); }
-  catch (e) { await loadPrep(prPid); prStatus(e.message, true); drCardMsg('prc-' + sid, e.message, true); }
+  await drAutoSettle('slots', sid);
+  prDirty.delete(sid);                                     // what is typed while this is sent marks it changed again
+  try { drAutoSaved('slots', sid, await apiFetch(prBase() + '/slots/' + encodeURIComponent(sid), 'PATCH', {label: f.label, question_text: f.question, answer_text: f.answer})); await loadPrep(prPid); prStatus('Saved.'); }
+  catch (e) { prMarkDirty(sid); await loadPrep(prPid); prStatus(e.message, true); drCardMsg('prc-' + sid, e.message, true); }
 }
 async function adaptSlot(sid) {
   if (!(await drConfirmReplace(prDirty.has(sid), (((prData && prData.slots) || []).find(x => String(x.id) === String(sid)) || {}).answer_text))) return;
   prBusy(sid, drIsOutline() ? 'Outlining…' : 'Drafting…');
+  await drAutoSettle('slots', sid);
   prStatus(drIsOutline() ? 'Writing an outline for this question.' : 'Writing a draft for this application.');
   try {
     await apiFetch(prBase() + '/slots/' + encodeURIComponent(sid) + '/adapt', 'POST', {});
@@ -651,6 +664,7 @@ async function adaptSlot(sid) {
 async function deleteSlot(sid) {
   if (!(await fbConfirm('It comes off this application only. Your Saved Answers are not affected.', {title: 'Remove This Question?', yes: 'Remove It', danger: true}))) return;
   prBusy(sid, 'Removing…');
+  await drAutoSettle('slots', sid);
   try { await apiFetch(prBase() + '/slots/' + encodeURIComponent(sid), 'DELETE'); prDirty.delete(sid); await loadPrep(prPid); prStatus('Removed.'); }
   catch (e) { await loadPrep(prPid); prStatus(e.message, true); drCardMsg('prc-' + sid, e.message, true); }
 }
@@ -676,6 +690,7 @@ function promoteSlot(sid) {
     const label = mode === 'confirm-new' ? box.querySelector('.pr-newlabel').value.trim() : null;
     if (mode === 'confirm-new' && !label) { prStatus('Give it a name first.', true); drCardMsg('prc-' + sid, 'Give it a name first.', true); return; }
     box.remove();
+    if (!(await drAutoFlush('slots')) && prDirty.has(String(sid))) { drCardMsg('prc-' + sid, 'This answer is not saved yet, so it was not copied to Saved Answers.', true); return; }
     prBusy(sid, 'Saving…');
     try {
       const r = await apiFetch(prBase() + '/slots/' + encodeURIComponent(sid) + '/promote', 'POST', {mode: mode === 'update' ? 'update' : 'new', label});
@@ -685,6 +700,7 @@ function promoteSlot(sid) {
   });
 }
 async function draftAllSlots() {
+  await drAutoFlush('slots');
   const empty = ((prData && prData.slots) || []).filter(s => !(s.answer_text || '').trim());
   if (!empty.length) { prStatus('Every question already has an answer. Use Redraft This Answer on one to redo it.'); return; }
   const btn = document.getElementById('prDraftAllBtn');
@@ -705,33 +721,34 @@ async function submitBlankSlot() {
   try { await apiFetch(prBase() + '/slots', 'POST', {question_text: q}); document.getElementById('prBlankQ').value = ''; prAddClose(); await loadPrep(prPid); prStatus('Added.'); }
   catch (e) { prStatus(e.message, true); }
 }
-function downloadApplication() {
+// The application as a Word file (fundbug_word.py), which Google Docs and Pages open too. Made from what is saved, so what is
+// typed is saved first, and an answer that could not be saved stops it: a file missing the last words would not say so.
+async function downloadApplication() {
   if (!prData) return;
-  const p = prData.program || {}, lines = [p.title || 'Application', ''];
-  if (p.deadline) lines.push('Deadline: ' + p.deadline);
-  if (p.amount) lines.push('Amount: ' + p.amount);
-  if (p.source_url) lines.push("Funder's page: " + p.source_url);
-  lines.push('', 'Prepared with FundBug on ' + new Date().toLocaleDateString('en-US', {month: 'long', day: 'numeric', year: 'numeric'}), '');
-  lines.push('IMPORTANT: ' + ((DR_SETTINGS && DR_SETTINGS.terms_text) || 'FundBug suggestions can be wrong or incomplete. You are responsible for everything you submit.'), '');
-  ((prData.slots) || []).forEach((s, i) => {
-    const f = prSlotFields(s.id);
-    lines.push('', `QUESTION ${i + 1}: ${s.label || ''}`, (f ? f.question : s.question_text) || '', '', (f ? f.answer : s.answer_text) || '(not answered yet)', '', '-'.repeat(60));
-  });
-  const url = URL.createObjectURL(new Blob([lines.join('\n')], {type: 'text/plain;charset=utf-8'}));
-  const a = document.createElement('a');
-  a.href = url; a.download = (p.title || 'application').replace(/[^a-z0-9]+/gi, '-').toLowerCase().slice(0, 60) + '-answers.txt';
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 2000);
-  prStatus('Downloaded. Anything you have typed but not saved is included.');
+  const btn = document.getElementById('prDownloadBtn');
+  btn.disabled = true; btn.textContent = 'Preparing…';
+  try {
+    if (!(await drAutoFlush('slots'))) { prStatus('One of your answers is not saved yet, so nothing was downloaded. It says why under that answer.', true); return; }
+    let r;
+    try { r = await fetch(API_BASE + prBase() + '/word', {headers: {'Authorization': 'Bearer ' + (load(TOKEN_KEY) || '')}}); }
+    catch (_) { throw new Error(FB_OFFLINE); }
+    if (!r.ok) { let d = {}; try { d = await r.json(); } catch (_) {} throw new Error(fbErrorText(r.status, d.detail)); }
+    const url = URL.createObjectURL(await r.blob()), a = document.createElement('a');
+    a.href = url; a.download = (((prData.program || {}).title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'application') + '.docx';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    prStatus('Downloaded. Open it in Word, Google Docs or Pages.');
+  } catch (e) { prStatus(e.message, true); }
+  finally { btn.disabled = false; btn.textContent = 'Download Word File'; }
 }
 
-// Reading an application: a PDF, a web address or pasted text, one at a time.
+// Reading an application: a PDF or Word file, a web address or pasted text, one at a time.
 async function extractApplication() {
   const text = document.getElementById('prPaste').value.trim(), url = document.getElementById('prUrl').value.trim();
   const fileEl = document.getElementById('prFile'), file = fileEl.files && fileEl.files[0];
   const given = [!!file, !!url, !!text].filter(Boolean).length;
-  if (!given) { prStatus('Choose a PDF, paste its web address, or paste the text first.', true); return; }
-  if (given > 1) { prStatus('Give FundBug one of these at a time: the PDF, the web address or the text.', true); return; }
+  if (!given) { prStatus('Choose a PDF or Word file, paste its web address, or paste the text first.', true); return; }
+  if (given > 1) { prStatus('Give FundBug one of these at a time: the file, the web address or the text.', true); return; }
   if (url && !/^https?:\/\//i.test(url)) { prStatus('A web address starts with https:// (or http://).', true); return; }
   const btn = document.getElementById('prExtractBtn');
   btn.disabled = true; btn.textContent = 'Reading…';

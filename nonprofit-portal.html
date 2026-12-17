@@ -461,6 +461,7 @@ details.more-group>summary{cursor:pointer;font-size:15px;font-weight:500;color:v
 .dr-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
 .dr-foot .spacer{flex:1}
 .dr-meta{font-size:14px;color:var(--ink)}
+.dr-meta.bad{color:var(--red);font-weight:500}
 .dr-stale{font-size:14.5px;color:#6e4a0c;margin-top:8px}
 .dr-add{border:1px dashed var(--border);border-radius:10px;padding:18px 22px;margin-bottom:16px;display:none;background:var(--white)}
 .dr-add.show{display:block}
@@ -1141,7 +1142,7 @@ details.sec[open]>summary{border-bottom:1px solid var(--border)}
         <div class="hero">
           <div class="eyebrow">Your Organization</div>
           <h1>Applications</h1>
-          <p>Saved Answers are the questions foundations ask again and again, answered from your Organization Profile; edit anything, add your own, and reuse them. Drafts are the applications you are preparing.</p>
+          <p>Saved Answers are the questions foundations ask again and again, answered from your Organization Profile; edit anything, add your own, and reuse them. Your changes save as you type. Drafts are the applications you are preparing.</p>
         </div>
         <div class="dr-modebar" id="drModeBar"></div>
         <div class="dr-tabs">
@@ -1220,9 +1221,9 @@ details.sec[open]>summary{border-bottom:1px solid var(--border)}
         </div>
         <div class="pr-import" id="prImport">
           <h3>From The Application</h3>
-          <p>Give FundBug the guidelines or the application form: upload it, paste its web address, or paste the text. FundBug reads it and pulls out what you have to write, what to attach, the dates and who can apply. You confirm the questions before anything is added. PDFs up to 25 pages.</p>
-          <label for="prFile">Upload A PDF</label>
-          <input type="file" id="prFile" accept="application/pdf,.pdf">
+          <p>Give FundBug the guidelines or the application form: upload it, paste its web address, or paste the text. FundBug reads it and pulls out what you have to write, what to attach, the dates and who can apply. You confirm the questions before anything is added. PDFs up to 25 pages, or a Word file (.docx).</p>
+          <label for="prFile">Upload A PDF Or Word File</label>
+          <input type="file" id="prFile" accept="application/pdf,.pdf,.docx,.doc,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
           <div class="pr-or">or its web address</div>
           <input type="url" id="prUrl" placeholder="https://" aria-label="The application's web address">
           <div class="pr-or">or paste the text</div>
@@ -1252,7 +1253,7 @@ details.sec[open]>summary{border-bottom:1px solid var(--border)}
         <div class="pr-plan" id="prPlan" style="display:none"></div>
         <div class="dr-toolbar" id="prToolbar" style="display:none">
           <button class="dr-btn" id="prDraftAllBtn" onclick="draftAllSlots()">Draft All Answers</button>
-          <button class="dr-btn ghost" onclick="downloadApplication()">Download For Review</button>
+          <button class="dr-btn ghost" id="prDownloadBtn" onclick="downloadApplication()">Download Word File</button>
           <span class="dr-meta" id="prProgress"></span>
         </div>
         <div class="dr-nav" id="prNav"></div>
@@ -1624,8 +1625,8 @@ function fbErrorText(status, detail) {
   return d || "That didn't work. Try again.";
 }
 const FB_OFFLINE = "FundBug couldn't be reached. Check your internet connection and try again.";
-async function apiFetch(path, method, body) {
-  const opts = {method: method || 'GET',
+async function apiFetch(path, method, body, extra) {               // extra: {keepalive: true} for a save sent as the page closes
+  const opts = {...extra, method: method || 'GET',
     headers: MODE === 'account' ? {'Authorization': 'Bearer ' + (load(TOKEN_KEY) || '')} : {'X-Review-Secret': load(SECRET_KEY) || ''}};
   if (body !== undefined) { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
   let r;
@@ -4113,7 +4114,8 @@ document.getElementById('pwIn').addEventListener('keydown', e => { if (e.key ===
 })();
 </script>
 <script src="/answers-nav.js?v=2026-11-11b"></script>
-<script src="/nonprofit-drafting.js?v=2026-11-27"></script>
+<script src="/nonprofit-autosave.js?v=2026-12-17"></script>
+<script src="/nonprofit-drafting.js?v=2026-12-17"></script>
 <script src="/nonprofit-landscape.js?v=2026-11-18b"></script>
 <script src="/nonprofit-funding-plan.js?v=2026-11-11b"></script>
 <script src="/nonprofit-tracker-history.js?v=2026-10-22"></script>
