@@ -22,5 +22,10 @@ ok(/<p id="guarantee"/.test(terms) && (page.match(/\/terms#guarantee/g) || []).l
 ok(/at least five/.test(page) && /at least five applications/.test(terms) && /within 90 days after/.test(terms) && /up to 90 days after/.test(page), 'five applications and 90 days in both');
 ok(/was never in one of your digests does not count against your refund/.test(terms) && /funders in your FundBug digests/.test(page), 'only a funder a digest sent counts as a win, in both');
 ok(/under the guarantee below/.test(terms) && /not a promise that you will be funded/.test(terms), 'the terms no longer contradict it');
+const su = rd('nonprofit-signup.html'), plan = su.slice(su.indexOf('id="planCard"'), su.indexOf('<h2>Almost Done</h2>'));
+const line = (plan.match(/<p class="lead" id="paysLine">.*?<\/p>/) || [''])[0];
+ok(/at least five/.test(line) && /first paid year/.test(line) && /from funders in your digests/.test(line) && /href="\/terms#guarantee" target="_blank"/.test(line),
+  'the signup page says it beside the card with its conditions, inside the plan card a free-access code hides');
+ok(!/Pays For Itself/.test(rd('signup.html')), 'not on the business signup');
 ok(!/Pays For Itself/.test(rd('index.html')), 'nonprofits only: not on the business page');
 process.exit(fails ? 1 : 0);
