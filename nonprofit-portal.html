@@ -462,6 +462,16 @@ details.more-group>summary{cursor:pointer;font-size:15px;font-weight:500;color:v
 .dr-foot .spacer{flex:1}
 .dr-meta{font-size:14px;color:var(--ink)}
 .dr-meta.bad{color:var(--red);font-weight:500}
+/* Upload Application (Dec 17 2026) */
+.up-top{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap}.up-top>div{flex:1 1 380px}.up-top .lead{margin-bottom:0}
+.up-btn{display:inline-flex;align-items:center;margin:0}.up-file{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.up-file:focus-visible+*,.up-top:has(.up-file:focus-visible) .up-btn{outline:2px solid var(--green);outline-offset:3px}
+.up-row{border-top:1px solid var(--border);padding:13px 0;scroll-margin-top:76px}#upList:not(:empty){margin-top:18px}.up-row:last-child{padding-bottom:0}
+.up-line{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.up-name{flex:1 1 320px;min-width:0;overflow-wrap:anywhere}.up-name b,.up-name span{display:block}.up-name span{font-size:15px}.up-row.bad .up-name span{color:#a33}.up-acts{display:flex;gap:8px;flex-wrap:wrap}
+.up-check [hidden]{display:none!important}.up-check{background:var(--cream);border-radius:10px;padding:18px 20px;margin-top:12px}.up-check fieldset{border:0;padding:0;margin:0 0 18px;min-width:0}.up-check legend,.up-check h3{font-family:'Fraunces',serif;font-size:19px;font-weight:600;margin-bottom:8px;padding:0}
+.up-where,.up-who{display:block}.up-where label,.up-who label{display:flex;gap:10px;align-items:flex-start;background:var(--white);border:1px solid var(--border);border-radius:8px;padding:11px 14px;margin-bottom:8px;font-size:15px;font-weight:400;cursor:pointer}.up-where label:has(input:checked),.up-who label:has(input:checked){border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
+.up-check label b{display:block;font-size:16px}.up-check .row label{margin-bottom:6px}.up-hint,.up-wc,.up-left,.up-note,.up-copy{font-size:15px}.up-hint{display:block;margin:-10px 0 14px}.up-note{background:#fbf1dc;border-radius:8px;padding:10px 14px;margin-bottom:14px}.up-copy{margin-bottom:12px}.up-hits{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:15px;margin-top:-6px}
+.up-q{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:13px 15px;margin-bottom:10px}.up-tick{display:flex;gap:10px;align-items:flex-start;font-size:15px;font-weight:400;margin:0}.up-a{width:100%;margin-top:10px;padding:11px 13px;border:1px solid var(--border);border-radius:6px;background:var(--cream);font:16px/1.55 'Jost',sans-serif;color:var(--ink);resize:vertical;display:block}.up-wc{display:block;text-align:right}
+.up-past{padding:0}.up-past summary{display:flex;gap:12px;justify-content:space-between;align-items:center;cursor:pointer;padding:16px 20px;list-style:none}.up-past summary::-webkit-details-marker{display:none}.up-past summary b{display:block;font-size:17px}.up-past summary .dr-badge{margin:0;white-space:nowrap}.up-past-in{padding:2px 20px 18px}.up-pa{border-top:1px solid var(--border);padding:14px 0 6px;margin-top:14px}.up-pa b,.up-pq{display:block}.up-pq{font-size:15px;font-style:italic;margin-bottom:6px}.up-pt{white-space:pre-wrap;margin-bottom:10px}
 .dr-stale{font-size:14.5px;color:#6e4a0c;margin-top:8px}
 .dr-add{border:1px dashed var(--border);border-radius:10px;padding:18px 22px;margin-bottom:16px;display:none;background:var(--white)}
 .dr-add.show{display:block}
@@ -1142,8 +1152,12 @@ details.sec[open]>summary{border-bottom:1px solid var(--border)}
         <div class="hero">
           <div class="eyebrow">Your Organization</div>
           <h1>Applications</h1>
-          <p>Saved Answers are the questions foundations ask again and again, answered from your Organization Profile; edit anything, add your own, and reuse them. Your changes save as you type. Drafts are the applications you are preparing.</p>
+          <p>Saved Answers are the questions foundations ask again and again, answered from your Organization Profile; edit anything, add your own, and reuse them. Your changes save as you type. Drafts are the applications you are preparing. Past Applications are ones you already sent, kept for their answers.</p>
         </div>
+        <!-- Upload Application (Dec 17 2026, nonprofit-upload.js) -->
+        <div class="card up-box"><div class="up-top"><div><h2>Upload Application</h2><p class="lead">A blank form, one you started, or one you already sent. FundBug finds the questions and keeps your answers word for word. Word or PDF, several at once.</p></div>
+          <label class="dr-btn up-btn" for="upFile">Upload Application</label><input type="file" id="upFile" class="up-file" multiple accept=".docx,.doc,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onchange="upPick(this)"></div>
+          <div id="upList"></div></div>
         <div class="dr-modebar" id="drModeBar"></div>
         <div class="dr-tabs">
           <button class="dr-tab active" id="drTabAnswers" onclick="drShowTab('answers')">Saved Answers</button>
@@ -1191,6 +1205,7 @@ details.sec[open]>summary{border-bottom:1px solid var(--border)}
             <div id="drProgramList"></div>
           </div>
         </div>
+        <div class="dr-tabpane" id="drPanePast"><div id="upPast"></div></div>
       </div>
 
       <div class="page" id="page-prep">
@@ -1879,7 +1894,8 @@ const NAV = [
   // Nov 27 2026 (Will: option A): Applications, with Saved Answers and Drafts; the addresses are unchanged.
   {key: 'answers', label: 'Applications', short: 'Apply', acct: true, subs: [
     {path: 'answers', page: 'answers', label: 'Saved Answers', apply: () => drShowTab('answers'), load: () => loadDrafting()},
-    {path: 'answers/applications', page: 'answers', label: 'Drafts', apply: () => drShowTab('apps'), load: () => loadDrafting()}]},
+    {path: 'answers/applications', page: 'answers', label: 'Drafts', apply: () => drShowTab('apps'), load: () => loadDrafting()},
+    {path: 'answers/past', page: 'answers', label: 'Past Applications', apply: () => drShowTab('past'), load: () => loadDrafting()}]},
   {key: 'library', label: 'Library', subs: [
     // The Funding Landscape first: what clicking Library opens (Nov 18 2026, Will). Links meaning "your matches" still
     // go to Fits You by its own address.
@@ -4115,7 +4131,8 @@ document.getElementById('pwIn').addEventListener('keydown', e => { if (e.key ===
 </script>
 <script src="/answers-nav.js?v=2026-11-11b"></script>
 <script src="/nonprofit-autosave.js?v=2026-12-17"></script>
-<script src="/nonprofit-drafting.js?v=2026-12-17"></script>
+<script src="/nonprofit-upload.js?v=2026-12-17"></script>
+<script src="/nonprofit-drafting.js?v=2026-12-17b"></script>
 <script src="/nonprofit-landscape.js?v=2026-11-18b"></script>
 <script src="/nonprofit-funding-plan.js?v=2026-11-11b"></script>
 <script src="/nonprofit-tracker-history.js?v=2026-10-22"></script>

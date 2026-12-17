@@ -60,12 +60,12 @@ function drGateMessage(e) {
 }
 const drIsGate = e => !!(e && e.status === 409 && e.detail && e.detail.missing_for_drafting);
 function drShowTab(which) {
-  const answers = which === 'answers';
-  document.getElementById('drPaneAnswers').classList.toggle('active', answers);
-  document.getElementById('drPaneApps').classList.toggle('active', !answers);
-  document.getElementById('drTabAnswers').classList.toggle('active', answers);
-  document.getElementById('drTabApps').classList.toggle('active', !answers);
-  if (!answers) renderProgramPicker();
+  document.getElementById('drPaneAnswers').classList.toggle('active', which === 'answers');
+  document.getElementById('drPaneApps').classList.toggle('active', which === 'apps');
+  document.getElementById('drPanePast').classList.toggle('active', which === 'past');
+  document.getElementById('drTabAnswers').classList.toggle('active', which === 'answers');
+  document.getElementById('drTabApps').classList.toggle('active', which === 'apps');
+  if (which === 'apps') renderProgramPicker();
 }
 window.addEventListener('beforeunload', e => { if (drDirty.size || prDirty.size) { e.preventDefault(); e.returnValue = ''; } });
 
@@ -226,6 +226,7 @@ function drLinkSet(id, open) {
 function openAnswers() { go('answers'); }                 // its own address since Nov 10 2026 (the portal's go)
 async function loadDrafting() {
   if (!(await drPrepare(drStatus))) return;
+  upLoad();                                                // uploads waiting to be checked, and past applications (nonprofit-upload.js)
   drStatus('Loading your answers…');
   await drAutoFlush('answers');                            // what could not be saved stays in its box through the redraw
   try {
