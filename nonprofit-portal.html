@@ -1080,6 +1080,7 @@ details.sec[open]>summary{border-bottom:1px solid var(--border)}
           <input id="mSearch" data-activity="search" placeholder="Search titles" oninput="drawMatches()">
           <select id="mKind" onchange="drawMatches()"><option value="">Funders And Opportunities</option><option value="funder">Funders</option><option value="opportunity">Opportunities</option></select>
           <select id="mSource" class="acct-only" onchange="drawMatches()" aria-label="Source"><option value="">Any Source</option><option value="foundation">Foundations</option><option value="government">Government</option><option value="corporate">Corporate</option></select>
+          <select id="mPeers" class="acct-only" onchange="drawMatches()" aria-label="Groups like yours"><option value="">Any Funder</option><option value="yes">Backs Groups Like Yours</option></select>
           <select id="mWho" onchange="drawMatches()" aria-label="Who can apply"><option value="">Any Applicant</option><option value="public">Open To Towns And Public Agencies</option></select>
           <label class="chk" style="display:none"><input type="checkbox" id="mFits" checked onchange="drawMatches()"> Fits Only</label>
           <select id="mReviewed" class="preview-only" onchange="drawMatches()"><option value="">Reviewed Or Not</option><option value="yes">Reviewed Only</option><option value="no">Not Reviewed Yet</option></select>
@@ -2744,7 +2745,8 @@ function filtered() {
   // Open to towns and public agencies too (Nov 18 2026, Will): for regional planning agencies and the towns they work with.
   const who = (document.getElementById('mWho') || {}).value || '';
   const fitsOnly = MODE === 'account' && document.getElementById('mFits').checked;
-  return RESULT.shown.filter(m => (!q || m.title.toLowerCase().includes(q) || (m.provided_by || '').toLowerCase().includes(q))
+  const peersOnly = MODE === 'account' && ((document.getElementById('mPeers') || {}).value === 'yes');   // Dec 21 2026
+  return RESULT.shown.filter(m => (!peersOnly || m.peers) && (!q || m.title.toLowerCase().includes(q) || (m.provided_by || '').toLowerCase().includes(q))
     && (!kind || m.kind === kind) && (!src || m.source === src) && (who !== 'public' || m.public_bodies) && (!rev || (rev === 'yes') === m.reviewed)
     // Towns and agencies: a program open only to government bodies never fits a nonprofit, so the filter looks past Fits You.
     && (!fitsOnly || who === 'public' || m.fits !== false));
@@ -2757,6 +2759,23 @@ function tierLine(g) {
   const bits = [g.grants ? `${Number(g.grants).toLocaleString()} grant${g.grants === 1 ? '' : 's'}` : '',
                 g.dollars ? shortMoney(g.dollars) : '', g.year ? String(g.year) : ''].filter(Boolean);
   return `<div class="tier-line"><b>${escHtml(g.label)}</b>${bits.length ? ` (${escHtml(bits.join(', '))})` : ''}</div>`;
+}
+// Backs Groups Like Yours (Dec 21 2026, Will: "maybe the 'Fits You' section could be improved in this way"; "county plus
+// neighbors, but it should be clear the org is in a different county"): grantees under the organization's subjects
+// that this funder backed, its county's first; one in a neighboring county carries that county's name (np_peers.line).
+function peerName(t) {
+  // A filing's capitals as names are shown elsewhere (titleCase), less a closing "Inc".
+  t = String(t || '').trim();
+  const a = (t.match(/[A-Za-z]/g) || []).length, u = (t.match(/[A-Z]/g) || []).length;
+  return (a && u / a > 0.7 ? titleCase(t) : t).replace(/,?\s+(Inc|Incorporated|Corp)\.?$/i, '');
+}
+function peersLine(p) {
+  if (!p) return '';
+  if (p.funded_you) return '<div class="tier-line"><b>Your History:</b> Records indicate it may have funded you before.</div>';
+  const one = x => escHtml(peerName(x.name)) + ' (' + (x.county ? escHtml(x.county) + ', ' : '') + '$' + Number(x.dollars).toLocaleString('en-US') + ')';
+  const names = p.names.map(one);
+  const list = p.more ? names.join(', ') + `, and ${p.more} more` : names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0];
+  return `<div class="tier-line"><b>Backs Groups Like Yours:</b> ${list}, ${escHtml(p.years)}</div>`;
 }
 // A Library card, short (Nov 10 2026, Will: yes to simpler cards; 566 fits were a lot of reading): its name and badges,
 // one line each for its giving here, its money and timing, and why it may fit. The fit bullets, the description, where
@@ -2791,6 +2810,7 @@ function matchCard(m) {
         ${m.provided_by ? `<span class="badge">From ${escHtml(m.provided_by)}</span>` : ''}</div>
     </div><div class="m-actions">${MODE === 'account' ? `<button class="btn sm ${m.saved ? 'saved' : ''}" onclick="saveListing('${m.id}')">${m.saved ? 'Saved ✓' : 'Save'}</button><button class="btn ghost sm" onclick="hideListing('${m.id}')">Hide</button>` : ''}<button class="btn ghost sm" onclick="openListing('${m.id}')">Open</button></div></div>
     ${tierLine(m.giving)}
+    ${peersLine(m.peers)}
     ${facts.length ? `<div class="facts">${facts.join('')}</div>` : ''}
     ${cardWhy(m)}
   </div>`;
