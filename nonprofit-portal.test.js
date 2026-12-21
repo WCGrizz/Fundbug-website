@@ -180,7 +180,7 @@ ok(/const p=await apiFetch\('\/api\/portal\/profile'\);\s*\/\/[^\n]*\n[^\n]*\n\s
 // The open-elsewhere note (Oct 20 2026): np_landscape's elsewhere_note, escaped, as a badge under the funder's name.
 ok(/\$\{f\.elsewhere_note \? '<br><span class="badge">' \+ escHtml\(f\.elsewhere_note\) \+ '<\/span>' : ''\}/.test(landscape),
    'the landscape shows a funder\'s open-elsewhere note as a badge, escaped');
-ok(/nonprofit-landscape\.js\?v=2026-11-18b/.test(html), 'the portal loads the landscape script with the new version tag');
+ok(/nonprofit-landscape\.js\?v=2026-12-21a/.test(html), 'the portal loads the landscape script with the new version tag');
 // Towns And Public Agencies (Nov 18 2026, Will): a Library filter for listings open to government bodies.
 ok(html.includes('<option value="public">Open To Towns And Public Agencies</option>') && html.includes("(who !== 'public' || m.public_bodies)")
    && html.includes("(!fitsOnly || who === 'public' || m.fits !== false)"),

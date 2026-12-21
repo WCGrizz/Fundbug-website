@@ -85,13 +85,14 @@ function drawLandscape() {
     <p class="lead">Where the money comes from: <b>${pct(w.county, all)}</b> from funders based in ${escHtml(L.county)},
       <b>${pct(w.state, all)}</b> from elsewhere in ${escHtml(L.state)}, and <b>${pct(w.out_of_state, all)}</b> from out of state.</p>`);
   h.push(`<div class="card fmap-card"><h2>Funding Map</h2><div id="lMap">${LMAP && LMAP_VIEW === LAND_VIEW ? '' : '<div class="empty">Loading the map…</div>'}</div></div>`);
+  // The card names the county, never "here" (Dec 21 2026, Will: "where is here? ... it should be the name of the county").
   h.push(`<div class="card"><h2>${subj ? 'Funders Of ' + escHtml(subjLabel) : 'Top Funders'}</h2>
-      <p class="lead">${subj ? 'Dollars to ' + escHtml(subjLabel.toLowerCase()) + ' organizations here. ' : ''}Open a funder FundBug lists to see its giving profile and how to apply. Giving Change compares all of a funder's giving, wherever it went, in its latest tax filing with the one before${period ? ` (${period} for most funders here; a cell gives its own years when a funder's differ)` : ''}; hover it for the amounts.</p>
-      <p class="lead">The ${Math.min(funders.length, 50)} largest funders here. To find any other foundation, <a onclick="showPage('matches')" style="cursor:pointer">Search The Library</a>.</p>
-      <div class="gp-table"><table><thead><tr><th>Funder</th><th>Based In</th><th class="num">Dollars Here</th><th class="num">${subj ? 'Grants (All Subjects)' : 'Grants'}</th><th class="num">${subj ? 'Typical Grant (All Subjects)' : 'Typical Grant'}</th><th class="num">Giving Change</th><th>Years</th></tr></thead><tbody>
+      <p class="lead">${subj ? 'Dollars to ' + escHtml(subjLabel.toLowerCase()) + ' organizations in ' + escHtml(L.county) + '. ' : ''}Open a funder FundBug lists to see its giving profile and how to apply. Giving Change compares all of a funder's giving, wherever it went, in its latest tax filing with the one before${period ? ` (${period} for most of these funders; a cell gives its own years when a funder's differ)` : ''}; hover it for the amounts.</p>
+      <p class="lead">The ${Math.min(funders.length, 50)} funders that gave the most to ${subj ? escHtml(subjLabel.toLowerCase()) + ' ' : ''}organizations in ${escHtml(L.county)}. To find any other foundation, <a onclick="showPage('matches')" style="cursor:pointer">Search The Library</a>.</p>
+      <div class="gp-table"><table><thead><tr><th>Funder</th><th>Based In</th><th class="num">Dollars In ${escHtml(L.county)}</th><th class="num">${subj ? 'Grants (All Subjects)' : 'Grants'}</th><th class="num">${subj ? 'Typical Grant (All Subjects)' : 'Typical Grant'}</th><th class="num">Giving Change</th><th>Years</th></tr></thead><tbody>
       ${list.slice(0, LAND_SHOWN).map(f => `<tr>
         <td>${f.listing_id ? `<a onclick="openListing('${f.listing_id}')" style="cursor:pointer">${escHtml(landName(f))}</a>` : escHtml(landName(f))}
-          ${f.donor_advised ? '<br><span class="badge">Gives here from donors&#39; funds: no applications</span>' : ''}
+          ${f.donor_advised ? '<br><span class="badge">Gives in ' + escHtml(L.county) + ' from donors&#39; funds: no applications</span>' : ''}
           ${f.accepts_unsolicited === false || f.by_invitation ? '<br><span class="badge">Does not accept unsolicited applications</span>' : ''}
           ${f.elsewhere_note ? '<br><span class="badge">' + escHtml(f.elsewhere_note) + '</span>' : ''}</td>
         <td>${escHtml(f.based_in || '')}</td><td class="num">${money(f.shown)}</td><td class="num">${f.grants}</td>
@@ -104,8 +105,8 @@ function drawLandscape() {
   const unplaced = L.unplaced_here || [];
   const uPeriod = changePeriod(unplaced.map(f => f.giving_change));
   if (!subj && unplaced.length) {
-    h.push(`<div class="card"><h2>Based Here, Giving Not Placed</h2>
-      <p class="lead">These funders are based in ${escHtml(L.county)}, but their tax filings give the funder's own address for every grantee, so FundBug cannot tell how much of their giving stays here. The figures are all their grants, wherever they went, and are not part of the totals above.${uPeriod ? ` Giving Change compares ${uPeriod} for most of them.` : ''}</p>
+    h.push(`<div class="card"><h2>Based In ${escHtml(L.county)}, Giving Not Placed</h2>
+      <p class="lead">These funders are based in ${escHtml(L.county)}, but their tax filings give the funder's own address for every grantee, so FundBug cannot tell how much of their giving stays in the county. The figures are all their grants, wherever they went, and are not part of the totals above.${uPeriod ? ` Giving Change compares ${uPeriod} for most of them.` : ''}</p>
       <div class="gp-table"><table><thead><tr><th>Funder</th><th>Based In</th><th class="num">All Their Grants</th><th class="num">Dollars, All Places</th><th class="num">Giving Change</th><th>Years</th></tr></thead><tbody>
       ${unplaced.map(f => `<tr>
         <td>${f.listing_id ? `<a onclick="openListing('${f.listing_id}')" style="cursor:pointer">${escHtml(landName(f))}</a>` : escHtml(landName(f))}
