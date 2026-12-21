@@ -10,7 +10,7 @@ const ctx = {};
 vm.createContext(ctx);
 vm.runInContext([grab(/function escHtml\([\s\S]*?\n\}/), 'const MODE = "account"; const MODES = {open: "Open Application Round"};',
   'function typicalText(a, b) { return "$" + a + " to $" + b; } function toSecondPerson(x) { return x.replace(/\\bthe organization\\b/g, "you"); }',
-  grab(/var ABBR = .*/), grab(/function sentenceCut\([\s\S]*?\n\}/), grab(/function tierLine\(g\) \{[\s\S]*?\n\}/), grab(/function peersLine\(p\) \{[\s\S]*?\n\}/), grab(/function cardWhy\(m\) \{[\s\S]*?\n\}/), grab(/function matchCard\(m\) \{[\s\S]*?\n\}/),
+  grab(/var ABBR = .*/), grab(/function sentenceCut\([\s\S]*?\n\}/), grab(/function tierLine\(g\) \{[\s\S]*?\n\}/), grab(/function peersLine\(p\) \{[\s\S]*?\n\}/), grab(/function exCardButton\(m\) \{[\s\S]*?\n\}/), grab(/function cardWhy\(m\) \{[\s\S]*?\n\}/), grab(/function matchCard\(m\) \{[\s\S]*?\n\}/),
   'globalThis.matchCard = matchCard;'].join('\n'), ctx);
 const m = {id: 'g1', title: 'Lee Bank Foundation', kind: 'funder', reviewed: true, typical_min: 2500, typical_max: 6000, first_grant: 'approximately $4,300', mode: 'open',
   where: 'Berkshire County, MA', why: ['Your subjects: Arts and culture', 'Who you serve: Children and youth'],

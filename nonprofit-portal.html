@@ -183,6 +183,7 @@ details.more .pills{margin-top:8px}
 .m-title a{color:var(--ink);text-decoration:none;cursor:pointer}
 .m-title a:hover{color:var(--green-dk)}
 .badges{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.ex-list{list-style:none;padding:0;margin:8px 0}.ex-list li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:15px}
 .badge{font-size:14px;font-weight:500;padding:2px 10px;border-radius:12px;border:1px solid var(--border);background:var(--cream)}
 .badge.funder{background:#e6efe4;border-color:#b9d2b4;color:var(--green-dk)}
 .badge.opp{background:#f3e9df;border-color:#e0c7b0;color:var(--clay)}
@@ -1361,6 +1362,21 @@ details.sec[open]>summary{border-bottom:1px solid var(--border)}
 
       <!-- Share FundBug (Dec 7 2026, Will, Nov 24 2026: "a share button in the portal, like other platforms"): the
            account's own link; the new organization's first month is free, and this one earns a month once it pays -->
+      <div class="page" id="page-exclusions">
+        <div class="hero">
+          <div class="eyebrow">Your Organization</div>
+          <h1>Exclusion List</h1>
+          <p>Funders you already know. They won't come as new in your digests; their open programs still come, marked, and they stay in your Library.</p>
+        </div>
+        <div class="card acct-only">
+          <h2>Add A Funder</h2>
+          <div class="row"><div><input id="exQ" placeholder="Type a funder's name" oninput="exSuggestSoon()" aria-label="Funder name"></div></div>
+          <div id="exSuggest"></div>
+          <p id="exNote" role="status"></p>
+        </div>
+        <div class="card acct-only" id="exList"><div class="empty">Loading your list…</div></div>
+      </div>
+
       <div class="page" id="page-share">
         <div class="hero">
           <div class="eyebrow">Your Account</div>
@@ -1890,6 +1906,8 @@ const NAV = [
   {key: 'tracker', label: 'Tracker', acct: true, subs: [
     {path: 'tracker', page: 'tracker', label: 'My Tracker', cls: '', load: () => loadTracker()},
     {path: 'tracker/seen', page: 'tracker', label: 'Seen In Your Digest', cls: 'view-seen', load: () => loadTracker()},
+    // The Exclusion List (Dec 21 2026, Will: "we should build an 'exclusion list' function that users can add groups to").
+    {path: 'tracker/exclusions', page: 'exclusions', label: 'Exclusion List', load: () => loadExclusions()},
     // The board mockup (Nov 11 2026, nonprofit-board.js): reached by its address only, and in the column only while open.
     {path: 'tracker/board', page: 'board', label: 'Board (Mockup)', hidden: true, load: () => loadBoard()}]},
   // Nov 27 2026 (Will: option A): Applications, with Saved Answers and Drafts; the addresses are unchanged.
@@ -2807,8 +2825,9 @@ function matchCard(m) {
         ${m.fits === false ? '<span class="badge pending">May Not Fit</span>' : ''}
         ${m.verdict === 'strong' ? '<span class="badge strong">Strong Fit</span>' : ''}
         ${m.relationship ? '<span class="badge">Relationship Funder</span>' : ''}
+        ${m.exclusion === 'funder' ? '<span class="badge">On Your Exclusion List</span>' : m.exclusion === 'its_funder' ? '<span class="badge">Its Funder Is On Your Exclusion List</span>' : ''}
         ${m.provided_by ? `<span class="badge">From ${escHtml(m.provided_by)}</span>` : ''}</div>
-    </div><div class="m-actions">${MODE === 'account' ? `<button class="btn sm ${m.saved ? 'saved' : ''}" onclick="saveListing('${m.id}')">${m.saved ? 'Saved ✓' : 'Save'}</button><button class="btn ghost sm" onclick="hideListing('${m.id}')">Hide</button>` : ''}<button class="btn ghost sm" onclick="openListing('${m.id}')">Open</button></div></div>
+    </div><div class="m-actions">${MODE === 'account' ? `<button class="btn sm ${m.saved ? 'saved' : ''}" onclick="saveListing('${m.id}')">${m.saved ? 'Saved ✓' : 'Save'}</button><button class="btn ghost sm" onclick="hideListing('${m.id}')">Hide</button>${exCardButton(m)}` : ''}<button class="btn ghost sm" onclick="openListing('${m.id}')">Open</button></div></div>
     ${tierLine(m.giving)}
     ${peersLine(m.peers)}
     ${facts.length ? `<div class="facts">${facts.join('')}</div>` : ''}
@@ -3880,6 +3899,53 @@ function shareCountLine(count, credits) {
   return who + ' started paying after joining through your link, and you have earned $' + (credits || 0) + ' in free months.';
 }
 // SHARE HELPERS END
+// The Exclusion List (np_exclusions): a typed name only suggests funders; the organization picks the one it means.
+let EX_TIMER = null, EX_IDS = new Set();
+async function loadExclusions() {
+  const box = document.getElementById('exList');
+  try { drawExclusions((await apiFetch('/api/nonprofit/exclusions')).items); }
+  catch (e) { box.innerHTML = '<div class="empty">Could not load your list: ' + escHtml(e.message) + '</div>'; }
+}
+function drawExclusions(items) {
+  EX_IDS = new Set(items.map(i => i.funder_id));
+  document.getElementById('exList').innerHTML = '<h2>On Your List (' + items.length + ')</h2>' + (items.length
+    ? '<ul class="ex-list">' + items.map(i => `<li>${i.listing_id ? `<a onclick="openListing('${escHtml(i.listing_id)}')" style="cursor:pointer">${escHtml(titleCase(i.name))}</a>` : escHtml(titleCase(i.name))}
+        <button class="btn ghost sm" onclick="exRemove('${escHtml(i.funder_id)}')">Remove</button></li>`).join('') + '</ul>'
+    : '<p>Nothing yet. Add the funders that already support you, so your digests bring new ones.</p>');
+}
+function exSay(msg) { document.getElementById('exNote').textContent = msg; alertLine(msg); }   // this page and the Library
+function exSuggestSoon() { clearTimeout(EX_TIMER); EX_TIMER = setTimeout(exSuggest, 300); }
+async function exSuggest() {
+  const q = document.getElementById('exQ').value.trim(), box = document.getElementById('exSuggest');
+  if (q.length < 3) { box.innerHTML = ''; return; }
+  let r;
+  try { r = await apiFetch('/api/nonprofit/exclusions/suggest?q=' + encodeURIComponent(q)); }
+  catch (e) { box.innerHTML = '<p>Could not search just now: ' + escHtml(e.message) + '</p>'; return; }
+  box.innerHTML = r.items.length ? '<p>Pick the one you mean:</p><ul class="ex-list">' + r.items.map(i => `<li>${escHtml(titleCase(i.name))}${i.place ? ' (' + escHtml(i.place) + ')' : ''}
+      ${EX_IDS.has(i.funder_id) ? '<span class="badge">On Your List</span>' : `<button class="btn sm" onclick="exAdd('${escHtml(i.funder_id)}')">Add</button>`}</li>`).join('') + '</ul>'
+    : '<p>No funder by that name in FundBug.</p>';
+}
+async function exAdd(fid) {
+  try { await apiFetch('/api/nonprofit/exclusions', 'POST', {funder_id: fid}); }
+  catch (e) { exSay('Could not add it: ' + e.message); return; }
+  exMarkCards(fid, true); await loadExclusions(); if (document.getElementById('exQ').value.trim()) exSuggest();
+}
+async function exRemove(fid) {
+  try { await apiFetch('/api/nonprofit/exclusions/' + encodeURIComponent(fid), 'DELETE'); }
+  catch (e) { exSay('Could not remove it: ' + e.message); return; }
+  exMarkCards(fid, false); if (document.getElementById('page-exclusions').classList.contains('active')) await loadExclusions();
+}
+// A Library card follows the list at once: the funder's own card and its programs' cards.
+function exMarkCards(fid, on) {
+  for (const m of ((RESULT && RESULT.shown) || [])) if (m.funder_id === fid) m.exclusion = on ? (m.kind === 'funder' ? 'funder' : 'its_funder') : undefined;
+  if (typeof drawMatches === 'function' && RESULT) drawMatches();
+}
+function exCardButton(m) {
+  if (MODE !== 'account' || m.kind !== 'funder' || !m.funder_id) return '';
+  return m.exclusion === 'funder' ? `<button class="btn ghost sm" onclick="exRemove('${escHtml(m.funder_id)}')">Remove From Exclusion List</button>`
+    : `<button class="btn ghost sm" onclick="exAdd('${escHtml(m.funder_id)}')">Add To Exclusion List</button>`;
+}
+
 async function loadShare() {
   const box = document.getElementById('shareCard');
   let r;
