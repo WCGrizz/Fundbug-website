@@ -1301,7 +1301,7 @@ details.sec[open]>summary{border-bottom:1px solid var(--border)}
         <div class="hero">
           <div class="eyebrow">Your Account</div>
           <h1>Subscription</h1>
-          <p>Your plan, and a link to Stripe's billing page to change your card, see invoices or cancel.</p>
+          <p>Your plan, your billing, and where to cancel.</p>
         </div>
         <div class="card" id="subBox"><div class="empty">Loading…</div></div>
       </div>
@@ -3981,12 +3981,50 @@ async function loadSubscription() {
   catch (e) { box.innerHTML = '<div class="empty">Could not load your subscription: ' + escHtml(e.message) + '</div>'; return; }
   const lines = [`<p><b>Plan:</b> ${escHtml(subPlanLine(s))}</p>`];
   if (s.trial_ends_at && (s.status === 'trialing' || s.plan === 'trial')) lines.push(`<p><b>Trial Ends:</b> ${escHtml(niceDate(s.trial_ends_at))}</p>`);
-  if (s.next_billing_date && s.plan !== 'comp') lines.push(`<p><b>Next Payment:</b> ${escHtml(niceDate(s.next_billing_date))}</p>`);
-  if (s.cancel_at) lines.push(`<p><b>Ends:</b> ${escHtml(niceDate(s.cancel_at))}</p>`);
+  if (s.next_billing_date && s.plan !== 'comp' && !s.cancel_at) lines.push(`<p><b>Next Payment:</b> ${escHtml(niceDate(s.next_billing_date))}</p>`);
+  if (s.cancel_at) lines.push(`<p><b>Ends:</b> ${escHtml(niceDate(s.cancel_at))}. You won't be charged again.</p><p style="margin-top:14px"><button class="btn" id="subKeep" onclick="keepPlan()">Keep My Plan</button></p>`);
   if (s.plan !== 'comp') lines.push('<p style="margin-top:14px"><button class="btn" onclick="openBilling()">Manage Billing</button></p>' +
-    '<p class="src" style="margin-top:8px">Change your card, see invoices or cancel, on Stripe\'s secure page.</p>');
+    '<p class="src" style="margin-top:8px">Change your card or see invoices, on Stripe\'s secure page.</p>');
+  if (canCancel(s)) lines.push('<p style="margin-top:22px"><button class="btn ghost" id="subCancel" onclick="cancelPlan()">Cancel Subscription</button></p>' +
+    `<p class="src" style="margin-top:8px">${escHtml(cancelLine(s))}</p>`);
+  SUB = s;
   box.innerHTML = lines.join('');
 }
+// CANCEL START  Cancel Subscription, here in plain sight (Dec 22 2026, Will: "Yes"): the first trial member could not find
+// where to cancel and had to write to him. It ends the plan at the end of the trial or the paid period, never at once.
+let SUB = null;
+function canCancel(s) { return !!s && s.plan !== 'comp' && !s.cancel_at && s.local_status !== 'cancel_pending' && s.status !== 'canceled'; }
+function cancelEnds(s) { return s.status === 'trialing' ? (s.trial_ends_at || s.next_billing_date) : s.next_billing_date; }
+function cancelLine(s) {
+  const end = cancelEnds(s), trial = s.status === 'trialing';
+  return (end ? `You keep everything until ${niceDate(end)}` : `You keep everything until your ${trial ? 'trial' : 'paid period'} ends`) +
+    (trial ? ', and your card is never charged.' : ', and you are not charged again.');
+}
+async function cancelPlan() {
+  const b = document.getElementById('subCancel');
+  if (!SUB || !canCancel(SUB)) return;
+  if (!await fbConfirm(cancelLine(SUB) + " We'll email you a confirmation.", {title: 'Cancel Your Subscription?', yes: 'Cancel Subscription', no: 'Keep My Plan', danger: true})) return;
+  if (b) { b.disabled = true; b.textContent = 'Cancelling…'; }
+  try {
+    await apiFetch('/api/portal/subscription/cancel', 'POST', {cancel_reason: 'nonprofit_portal'});
+  } catch (e) {
+    if (b) { b.disabled = false; b.textContent = 'Cancel Subscription'; }
+    fbProblem('Your subscription was not cancelled. ' + e.message);
+    return;
+  }
+  fbSaved('Your subscription is cancelled.');
+  loadSubscription();
+}
+// The confirmation email says "you can resume from your portal with one click".
+async function keepPlan() {
+  const b = document.getElementById('subKeep');
+  if (b) b.disabled = true;
+  try { await apiFetch('/api/portal/subscription/resume', 'POST'); }
+  catch (e) { if (b) b.disabled = false; fbProblem('Your plan is still set to end. ' + e.message); return; }
+  fbSaved('Your plan continues.');
+  loadSubscription();
+}
+// CANCEL END
 async function openBilling() {
   try { const r = await apiFetch('/api/portal/billing-portal-session', 'POST'); location.href = r.url; }
   catch (e) { document.getElementById('subBox').insertAdjacentHTML('beforeend', '<p class="err">' + escHtml(e.message) + '</p>'); }
