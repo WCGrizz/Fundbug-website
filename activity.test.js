@@ -27,6 +27,18 @@ ok(/navigator\.globalPrivacyControl && site\(\) === 'website'\) return;/.test(sr
 // Every search box marked for recording, and nothing else.
 const marked = ['nonprofit-portal.html', 'portal.html'].flatMap(f => (rd(f).match(/<(?:input|textarea)[^>]*data-activity="search"[^>]*>?/g) || []));
 ok(marked.length === 3 && marked.every(m => /id="(topQ|mSearch|gpSearch)"/.test(m)), 'only the three search boxes are marked');
+// Every public page loads the recorder (Dec 22 2026: the 31 generated pages under funding/ and programs/ never did, and
+// "every page" was said without a check). Left out: the password page, and Google's verification file.
+const walk = d => fs.readdirSync(__dirname + '/' + d, {withFileTypes: true}).flatMap(e => /^(\.|archive$|node_modules$|img$)/.test(e.name) ? []
+  : e.isDirectory() ? walk(d + e.name + '/') : e.name.endsWith('.html') ? [d + e.name] : []);
+const silent = walk('').filter(f => !/^(reset-password|google[0-9a-f]+)\.html$/.test(f) && !/<script src="\/activity\.js\?v=[\d-]+" defer><\/script>/.test(rd(f)));
+ok(!silent.length, 'every public page loads the recorder' + (silent.length ? ': missing on ' + silent.join(', ') : ''));
+const at = p => { global.location = {pathname: p}; return require('./activity.js').pageName(); };
+ok(at('/programs/breva-thrive-grant-47791b35') === '/programs/breva-thrive-grant-47791b35', 'a program page is recorded by its own address');
+ok(at('/nonprofit/listing/a71251f1-2051-4e8f-92bd-e97caa7e162b') === '/nonprofit/listing/:id', 'a member\'s listing still is not');
+// An address with no page says so (Dec 22 2026: each one showed the homepage, and Google read 72).
+const nf = rd('404.html');
+ok(/<meta name="robots" content="noindex">/.test(nf) && !/(?:href|src)="(?!\/|https:)/.test(nf), 'the not-found page stays out of Google and works at any depth');
 // Buttons whose words come from data: each one known to be FundBug's words or a public name, or private. A new one fails
 // here until someone looks at it.
 const KNOWN = [/opts\.(no|yes)/, /m\.(title|kind)/, /f\.name/, /topMoreLine/, /these\.length/, /^label$/, /s\.label/, /escHtml\(d\)?$/, /drIsOutline/, /drEsc\(slot\.label/,

@@ -23,7 +23,9 @@
     return String(t || '').replace(/[“"][^”"]*[”"]/g, '').replace(/\S+@\S+/g, '').replace(/\d{5,}/g, '').replace(/\s+/g, ' ').trim().slice(0, 80);
   }
   function pageName() {
-    const p = path().replace(/[0-9a-f]{8}-[0-9a-f-]{27}/gi, ':id').replace(/\/[^/]*\d{4,}[^/]*/g, '/:id').slice(0, 120);
+    // A program page's address ends in part of its number and is public, so it is kept whole (Dec 22 2026).
+    const p = /^\/programs\/[\w-]+$/.test(path()) ? path().slice(0, 120)
+      : path().replace(/[0-9a-f]{8}-[0-9a-f-]{27}/gi, ':id').replace(/\/[^/]*\d{4,}[^/]*/g, '/:id').slice(0, 120);
     const tab = site() === 'portal' && document.querySelector('.page.active');
     return tab && tab.id ? p + '#' + tab.id.replace(/^page-/, '') : p;
   }
@@ -41,7 +43,7 @@
     const label = said || fn || to;
     return label ? {kind: 'click', label: label} : null;
   }
-  if (typeof module !== 'undefined') { module.exports = {words, describe}; return; }           // for the page test
+  if (typeof module !== 'undefined') { module.exports = {words, describe, pageName}; return; }           // for the page test
 
   // A browser that asks not to be tracked is left alone on the website (the policy's promise).
   if (navigator.globalPrivacyControl && site() === 'website') return;
