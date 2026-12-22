@@ -3514,10 +3514,15 @@ async function loadGrantees(id, scope, q, offset) {
   if (r.yours !== null && r.yours !== undefined) {
     const y = document.getElementById('gpYours'), yl = document.getElementById('gpYoursLine');
     if (y && r.yours.length) {
-      y.innerHTML = 'Grants to an organization with your name: ' + r.yours.map(g => `<strong>${money(g.amount)}</strong> in ${g.tax_year}${grantPurpose(g.purpose) ? ' (' + escHtml(sentenceCase(grantPurpose(g.purpose))) + ')' : ''}`).join('; ') + '.';
+      y.innerHTML = yoursLine(r.yours);
       if (yl) yl.style.display = '';
     }
   }
+}
+// Grants to the organization itself; one filed under a confirmed other name says which (filed_as, Dec 22 2026).
+function yoursLine(list) {
+  const lead = list.some(g => g.filed_as) ? 'Grants to an organization with your name or one of your other names: ' : 'Grants to an organization with your name: ';
+  return lead + list.map(g => `<strong>${money(g.amount)}</strong> in ${g.tax_year}${g.filed_as ? ', listed as ' + escHtml(g.filed_as) : ''}${grantPurpose(g.purpose) ? ' (' + escHtml(sentenceCase(grantPurpose(g.purpose))) + ')' : ''}`).join('; ') + '.';
 }
 // ── tracker ─────────────────────────────────────────────────────────────
 let TRACKER = null;
