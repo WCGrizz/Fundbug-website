@@ -145,11 +145,11 @@ function actions(f, siteLabel) {
   return '<div class="actions">'
     + (f.site ? '<a class="site" href="' + esc(f.site) + '" target="_blank" rel="noopener">' + siteLabel + ' &rarr;</a>' : '')
     + (VOTES_LIVE ? '<button type="button" onclick="vote(this, \'' + id + '\', \'save\')">+ Save To Tracker</button>'
-    + '<button type="button" onclick="vote(this, \'' + id + '\', \'down\')">&minus; Not A Fit</button>'
+    + '<button type="button" onclick="vote(this, \'' + id + '\', \'down\')">&minus; Hide</button>'
     + '<button type="button" onclick="vote(this, \'' + id + '\', \'up\')">&#128077; Good Match</button>' : '') + '</div>';
 }
 var VOTE_DONE = { save: 'Saved. It will be waiting in your tracker when you start your free trial.',
-                  down: 'Marked Not A Fit. FundBug leaves it out of your matches if you start.',
+                  down: 'Hidden. FundBug leaves it out of your matches if you start.',
                   up: 'Thanks, noted as a good match.' };
 function vote(btn, id, v) {
   var card = btn.closest('.card'), row = btn.parentNode;

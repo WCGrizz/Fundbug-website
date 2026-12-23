@@ -41,8 +41,8 @@ const T = ctx.T;
   await T.exAdd('f1');
   ok(calls.some(c => c[0] === 'POST' && c[1] === '/api/nonprofit/exclusions' && c[2].funder_id === 'f1'), 'Add sends the funder id picked');
   ok(ctx.RESULT.shown.map(m => m.exclusion).join() === 'funder,its_funder,' && ctx.drawn > 0, 'the Library cards follow at once');
-  ok(T.exCardButton(ctx.RESULT.shown[0]).includes('Remove From Exclusion List') && T.exCardButton(ctx.RESULT.shown[2]).includes('Add To Exclusion List'),
-     'a funder card offers Add or Remove');
+  ok(T.exCardButton(ctx.RESULT.shown[0]).includes('Remove From Exclusion List') && T.exCardButton(ctx.RESULT.shown[2]) === '',
+     'a listed funder card offers Remove; adding is Hide\'s first reason, so there is one button');
   ok(T.exCardButton(ctx.RESULT.shown[1]) === '', 'a program card has no button (its funder is what is listed)');
   await T.exRemove('f1');
   ok(calls.some(c => c[0] === 'DELETE' && c[1] === '/api/nonprofit/exclusions/f1') && ctx.RESULT.shown.every(m => !m.exclusion), 'Remove takes it off, cards too');

@@ -1366,7 +1366,7 @@ details.sec[open]>summary{border-bottom:1px solid var(--border)}
         <div class="hero">
           <div class="eyebrow">Your Organization</div>
           <h1>Exclusion List</h1>
-          <p>Funders you already know. They won't come as new in your digests; their open programs still come, marked, and they stay in your Library.</p>
+          <p>Funders you already know. They won't come as new in your digests; their open programs still come, marked, and they stay in your Library. You can also add one with Hide, on any listing or in a digest.</p>
         </div>
         <div class="card acct-only">
           <h2>Add A Funder</h2>
@@ -3537,30 +3537,53 @@ async function saveListing(id) {
   } catch (e) { alertLine('Could not save: ' + e.message); }
 }
 const CHECK_ELIGIBILITY = "Check each one's eligibility on its own site before you apply.";
-// Hide asks why, as the digest's Not A Fit page does (Nov 6 2026: Katie Meehan noted a newcomer might not check
+// Hide asks why, as the digest's Hide page (feedback.html) does (Nov 6 2026: Katie Meehan noted a newcomer might not check
 // eligibility; Will: both ideas). The same reasons as feedback.html, kept in the organization's own words.
 const HIDE_REASONS = ['Looked At It Before', 'Not Eligible', 'Not Our Focus', "Grant Size Doesn't Fit", 'Deadline Too Soon', 'Something Else'];
+// One button (Dec 22 2026, Will: "the hide function in the digest is similar to exclude isnt it? shouldnt they be the
+// same?"): this reason puts the funder on the Exclusion List and hides nothing; every other reason hides the one listing.
+const KNOWN_FUNDER = 'We Already Know This Funder';
 let HIDING = null;
 function hideListing(id, fromPanel) {
-  HIDING = {id, fromPanel: !!fromPanel};
   const m = ((RESULT && RESULT.shown) || []).find(x => x.id === id);
-  document.getElementById('hideText').textContent = (m && m.title ? m.title + ' w' : 'W') + "on't show in your Matches or your digests again.";
-  document.getElementById('hideReasons').innerHTML = HIDE_REASONS.map(r =>
-    `<label><input type="radio" name="hideReason" value="${escHtml(r)}">${escHtml(r)}</label>`).join('');
+  HIDING = {id, fromPanel: !!fromPanel, title: m && m.title, funder: m && m.funder_id && !m.exclusion ? m.funder_id : null};
+  document.getElementById('hideReasons').innerHTML = (HIDING.funder ? [KNOWN_FUNDER] : []).concat(HIDE_REASONS).map(r =>
+    `<label><input type="radio" name="hideReason" value="${escHtml(r)}" onchange="hideSays()">${escHtml(r)}</label>`).join('');
+  hideSays();
   document.getElementById('hideNote').value = '';
   document.getElementById('hideErr').textContent = '';
   document.getElementById('hideGo').disabled = false;
   document.getElementById('hideModal').classList.add('open');
 }
 function closeHide() { HIDING = null; document.getElementById('hideModal').classList.remove('open'); }
+// What the button will do, said before it is pressed.
+function knownFunder() {
+  const picked = document.querySelector('input[name="hideReason"]:checked');
+  return !!(HIDING && HIDING.funder && picked && picked.value === KNOWN_FUNDER);
+}
+function hideSays() {
+  const known = knownFunder(), t = HIDING.title;
+  document.getElementById('hideText').textContent = known
+    ? "This funder goes on your Exclusion List. It won't come as new in your digests. Its open programs still come, marked, and it stays in your Library."
+    : (t ? t + ' w' : 'W') + "on't show in your Matches or your digests again.";
+  document.getElementById('hideGo').textContent = known ? 'Add To Exclusion List' : 'Hide It';
+}
 function hideReason() {
   const picked = document.querySelector('input[name="hideReason"]:checked');
   return [picked ? picked.value : '', document.getElementById('hideNote').value.trim()].filter(Boolean).join(': ') || null;
 }
 async function confirmHide() {
   if (!HIDING) return;
-  const {id, fromPanel} = HIDING, go = document.getElementById('hideGo');
+  const {id, fromPanel, funder} = HIDING, go = document.getElementById('hideGo');
   go.disabled = true;
+  if (knownFunder()) {
+    try { await apiFetch('/api/nonprofit/exclusions', 'POST', {funder_id: funder, note: document.getElementById('hideNote').value.trim() || null}); }
+    catch (e) { document.getElementById('hideErr').textContent = 'Could not add it: ' + e.message; go.disabled = false; return; }
+    closeHide();
+    exMarkCards(funder, true);
+    fbSaved('Added to your Exclusion List. You can take it off there any time.');
+    return;
+  }
   try {
     await apiFetch('/api/nonprofit/tracker/hide', 'POST', {group_id: id, reason: hideReason()});
   } catch (e) { document.getElementById('hideErr').textContent = 'Could not hide: ' + e.message; go.disabled = false; return; }
@@ -3947,8 +3970,7 @@ function exMarkCards(fid, on) {
 }
 function exCardButton(m) {
   if (MODE !== 'account' || m.kind !== 'funder' || !m.funder_id) return '';
-  return m.exclusion === 'funder' ? `<button class="btn ghost sm" onclick="exRemove('${escHtml(m.funder_id)}')">Remove From Exclusion List</button>`
-    : `<button class="btn ghost sm" onclick="exAdd('${escHtml(m.funder_id)}')">Add To Exclusion List</button>`;
+  return m.exclusion === 'funder' ? `<button class="btn ghost sm" onclick="exRemove('${escHtml(m.funder_id)}')">Remove From Exclusion List</button>` : '';   // adding is Hide's first reason (Dec 22 2026)
 }
 
 async function loadShare() {

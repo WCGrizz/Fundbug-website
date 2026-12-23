@@ -222,6 +222,39 @@
     return [picked ? picked.value : '', text].filter(Boolean).join(': ') || null;
   }
 
+  // A nonprofit's listing (Dec 22 2026, Will: Hide and the Exclusion List should be one button): when FundBug has its
+  // funder on file, the first reason puts the funder on the Exclusion List and hides nothing. A business account, or an
+  // answer that does not come, leaves the page as it was.
+  const KNOWN_FUNDER = 'We Already Know This Funder';
+  function knownFunder() {
+    const picked = document.querySelector('input[name="reason"]:checked');
+    return !!picked && picked.value === KNOWN_FUNDER;
+  }
+  function saysWhat() {
+    const known = knownFunder();
+    subtext.textContent = known
+      ? 'This funder goes on your Exclusion List. It won\'t come as new in your digests. Its open programs still come, marked, and it stays in your Library.'
+      : 'Confirm and we won\'t show you this program again.';
+    document.getElementById('confirmBtn').textContent = known ? 'Add To My Exclusion List' : 'Remove It From My Digests';
+  }
+  async function askKnownFunder(box) {
+    let d;
+    try {
+      const r = await fetch(API + '/api/nonprofit/exclusions/digest?' + new URLSearchParams({s: params.get('s') || '', p: params.get('p') || '', t: params.get('t') || ''}));
+      if (!r.ok) return;
+      d = await r.json();
+    } catch (e) { return; }
+    if (!d.nonprofit) return;
+    headline.textContent = 'Hide this listing?';
+    if (!d.funder) return;
+    const row = document.createElement('label'), input = document.createElement('input');
+    row.style.cssText = 'display:block;font-size:15px;color:#2a2a2a;padding:5px 0;cursor:pointer';
+    input.type = 'radio'; input.name = 'reason'; input.value = KNOWN_FUNDER; input.style.marginRight = '8px';
+    row.appendChild(input); row.appendChild(document.createTextNode(KNOWN_FUNDER));
+    box.insertBefore(row, box.firstChild);
+    box.addEventListener('change', saysWhat);
+  }
+
   function thanks(sig) {
     if (sig === 'up') {
       icon.textContent = '👍';
@@ -242,8 +275,8 @@
 
   if (demo) {
     icon.textContent = '−';
-    headline.textContent = 'Not A Fit';
-    subtext.textContent = 'In your own digest, this removes the program for good and makes room for others. You can say why, and that helps FundBug find better matches for you.';
+    headline.textContent = 'Hide';
+    subtext.textContent = 'In your own digest, this removes the program for good and makes room for others. You can say why, and that helps FundBug find better matches for you. If you already know the funder, say so: it goes on your Exclusion List instead.';
     community.textContent = 'This is a sample digest, so nothing was saved.';
   } else if (!error && params.get('confirm') === '1' && (signal === 'up' || signal === 'down')) {
     icon.textContent = signal === 'up' ? '👍' : '−';
@@ -265,11 +298,25 @@
         row.appendChild(input); row.appendChild(document.createTextNode(label));
         box.appendChild(row);
       });
+      askKnownFunder(box);
     }
     document.getElementById('confirmBtn').addEventListener('click', async function () {
       const btn = this, err = document.getElementById('confirmErr');
       btn.disabled = true; err.textContent = '';
       try {
+        if (knownFunder()) {
+          const x = await fetch(API + '/api/nonprofit/exclusions/digest', {method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({subscriber_id: params.get('s'), program_id: params.get('p'), token: params.get('t'),
+                                  note: document.getElementById('reasonText').value.trim() || null})});
+          const d = await x.json().catch(() => ({}));
+          if (!x.ok) throw new Error(typeof d.detail === 'string' ? d.detail : 'That didn\'t save. Please try again.');
+          document.getElementById('confirmWrap').style.display = 'none';
+          icon.textContent = '✓';
+          headline.textContent = 'On Your Exclusion List';
+          subtext.textContent = 'This funder won\'t come as new in your digests. Its open programs still come, marked, and it stays in your Library.';
+          community.textContent = 'You can take it off any time, in your portal under Exclusion List.';
+          return;
+        }
         const r = await fetch(API + '/api/feedback/confirm', {method: 'POST', headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({subscriber_id: params.get('s'), program_id: params.get('p'), signal, token: params.get('t'),
                                 note: signal === 'down' ? reasonNote() : null})});
