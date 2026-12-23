@@ -2755,16 +2755,19 @@ async function runMatches(stay) {
 }
 function orgLabel(t) { return {nonprofit_501c3: '501(c)(3)', fiscally_sponsored: 'fiscally sponsored project', nonprofit_501c4: '501(c)(4)', nonprofit_501c6: '501(c)(6)', nonprofit_other: 'nonprofit', individual: 'individual artist, musician or writer'}[t] || 'nonprofit'; }
 
-function filtered() {
+// A search reads every word in the title or the funder's name, as Find A Funder does (Dec 23 2026). anyFit looks past Fits
+// You, for what a search found outside that tab.
+function librarySearch() { return document.getElementById('mSearch').value.trim().toLowerCase(); }
+function filtered(anyFit) {
   if (!RESULT) return [];
-  const q = document.getElementById('mSearch').value.trim().toLowerCase();
+  const words = librarySearch().split(/\s+/).filter(Boolean);
   const kind = document.getElementById('mKind').value, rev = document.getElementById('mReviewed').value;
   const src = (document.getElementById('mSource') || {}).value || '';
   // Open to towns and public agencies too (Nov 18 2026, Will): for regional planning agencies and the towns they work with.
   const who = (document.getElementById('mWho') || {}).value || '';
-  const fitsOnly = MODE === 'account' && document.getElementById('mFits').checked;
+  const fitsOnly = !anyFit && MODE === 'account' && document.getElementById('mFits').checked;
   const peersOnly = MODE === 'account' && ((document.getElementById('mPeers') || {}).value === 'yes');   // Dec 21 2026
-  return RESULT.shown.filter(m => (!peersOnly || m.peers) && (!q || m.title.toLowerCase().includes(q) || (m.provided_by || '').toLowerCase().includes(q))
+  return RESULT.shown.filter(m => (!peersOnly || m.peers) && words.every(w => (m.title + ' ' + (m.provided_by || '')).toLowerCase().includes(w))
     && (!kind || m.kind === kind) && (!src || m.source === src) && (who !== 'public' || m.public_bodies) && (!rev || (rev === 'yes') === m.reviewed)
     // Towns and agencies: a program open only to government bodies never fits a nonprofit, so the filter looks past Fits You.
     && (!fitsOnly || who === 'public' || m.fits !== false));
@@ -2842,7 +2845,17 @@ function librarySummary(mode, c, mainCount, nfyCount, allCount, listCount) {
       (listCount !== allCount ? ` Showing ${listCount.toLocaleString()} with these filters.` : '');
   return `${c.listings.toLocaleString()} funders and programs in the library; ${c.shown.toLocaleString()} fit your organization.` +
     (mainCount !== c.shown ? ` Showing ${mainCount.toLocaleString()} with these filters.` : '') +
-    (nfyCount ? ` ${nfyCount.toLocaleString()} more are under Probably Not For You.` : '');
+    (nfyCount ? ` ${nfyCount.toLocaleString()} more ${nfyCount === 1 ? 'is' : 'are'} under Probably Not For You.` : '');
+}
+// What stands in the list's place when nothing in it matches (Dec 23 2026, Will searched Charlesbank Homes and read
+// "Nothing fits these filters." with it in the closed list below): never "nothing" when the search found something.
+function emptyLibrary(q, nfyCount, outside) {
+  const n = c => c === 1 ? '1 match' : `${c.toLocaleString()} matches`;
+  if (q && nfyCount) return `<div class="empty">${n(nfyCount)} for your search, under Probably Not For You below.</div>`;
+  return q && outside ? '' : '<div class="empty">Nothing fits these filters.</div>';
+}
+function outsideFits(q, outside) {
+  return q && outside ? `<div class="empty">${outside === 1 ? '1 match for your search is' : `${outside.toLocaleString()} matches for your search are`} outside what fits your organization. <a onclick="go('library/all')">See ${outside === 1 ? 'It' : 'Them'} In All Funders</a></div>` : '';
 }
 function drawMatches() {
   if (!RESULT) return;
@@ -2852,10 +2865,12 @@ function drawMatches() {
   // in a collapsed list after the rest, never hidden.
   const main = list.filter(m => !m.not_for_you), nfy = list.filter(m => m.not_for_you);
   document.getElementById('mSummary').textContent = librarySummary(MODE, c, main.length, nfy.length, RESULT.shown.length, list.length);
-  const again = comingAgain(RESULT.shown);
-  document.getElementById('mList').innerHTML = (main.slice(0, shownCount).map(matchCard).join('') ||
-    '<div class="empty">Nothing fits these filters.</div>') +
-    (nfy.length ? `<details class="nfy"><summary>Probably Not For You (${nfy.length.toLocaleString()})</summary>
+  // Coming Up Again follows the search and filters too (Dec 23 2026: a search for one funder listed 26 others under it).
+  const q = librarySearch(), any = filtered(true), again = comingAgain(any);
+  const outside = any.filter(m => !m.coming_again).length - list.filter(m => !m.coming_again).length;
+  document.getElementById('mList').innerHTML = (main.slice(0, shownCount).map(matchCard).join('') || emptyLibrary(q, nfy.length, outside + again.length)) +
+    outsideFits(q, outside) +
+    (nfy.length ? `<details class="nfy"${q ? ' open' : ''}><summary>Probably Not For You (${nfy.length.toLocaleString()})</summary>
       <p class="src" style="font-size:14.5px;color:var(--ink)">These pass the rules (who can apply, where, when) but our read of each one says it does not fit your work. Open any of them if you disagree.</p>
       ${nfy.map(matchCard).join('')}</details>` : '') + comingAgainHtml(again);
   document.getElementById('mMore').style.display = main.length > shownCount ? 'inline-block' : 'none';
