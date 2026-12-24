@@ -346,6 +346,8 @@ input.fp-amt:not([type]){width:130px;margin:0;text-align:right;min-height:40px;p
 .fp-dtable .gap{padding-left:32px}
 .fp-dtable .sub{display:block;font-size:14px;color:var(--ink)}
 .fp-dtable td:first-child{overflow-wrap:anywhere}
+.gp-year{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink);margin-bottom:10px}
+.gp-year select{width:auto;min-width:130px;margin:0;font:inherit;font-size:15px;padding:7px 10px;border:1px solid var(--border);border-radius:6px;background:var(--white);color:var(--ink)}
 .gp-method{font-size:14px;color:var(--ink);margin:4px 2px 14px}
 .no-site,.unverified{font-size:15px;color:var(--ink);background:#f4efe3;border-left:3px solid #c9a227;padding:8px 12px;margin:0 0 14px;border-radius:3px}
 .gp-parts{font-size:15px;color:var(--ink);margin:8px 0 0;padding-left:20px}.gp-parts li{margin:4px 0}
@@ -3421,9 +3423,10 @@ function givingSection(p) {
         fmt: d => Math.round(100 * d / all) + '% of dollars'}) + subjectParts(sj)));
   }
   if (deeper.length) out.push(`<details class="more-group"><summary>More About Its Giving (${deeper.length})</summary>${deeper.join('')}</details>`);
-  out.push(line('Grantees', `<div class="gp-scopes" id="gpScopes"></div><input type="search" id="gpSearch" data-activity="search" class="gp-search" placeholder="Search by name, town or purpose" aria-label="Search grantees">
+  out.push(line('Grantees', `<p id="gpNote" style="display:none"></p><div class="gp-scopes" id="gpScopes"></div>
+    <label class="gp-year" id="gpYearWrap" style="display:none">Year <select id="gpYear"></select></label><input type="search" id="gpSearch" data-activity="search" class="gp-search" placeholder="Search by name, town or purpose" aria-label="Search grantees">
     <div class="gp-table"><table><thead><tr><th>Name</th><th>Year</th><th>Town</th><th class="num">Amount</th><th>Purpose</th></tr></thead><tbody id="gpRows"></tbody></table></div>
-    <div id="gpMore"></div>`));
+    <div id="gpMore"></div><p class="gp-method" id="gpSource"></p>`));
   out.push(`<p class="gp-method">${escHtml(p.method || '')}</p>`);
   return out.join('');
 }
@@ -3438,7 +3441,17 @@ function subjectParts(groups) {
   }).filter(Boolean);
   return lines.length ? '<ul class="gp-parts">' + lines.join('') + '</ul>' : '';
 }
-let GP = {id: null, scope: 'county', q: '', rows: [], timer: null};
+let GP = {id: null, scope: 'county', q: '', year: 0, rows: [], timer: null};
+// Where the grant list comes from, and what a community foundation's totals hold (Dec 23 2026, Will: "a citation showing the
+// latest year we have on file and that it's from their 990"; Gene Carr asked whether Berkshire Taconic's list was its grant
+// program or its donors' funds: it is both, one total for each organization).
+const COMMUNITY_TOTALS = 'Each total can include grants people applied for, donor-advised funds and other funds.';
+function grantSource(s) {
+  return s && s.latest ? `Source: its IRS Form ${s.form}. The latest year on file is ${s.latest}.` : '';
+}
+function yearOptions(years, chosen) {
+  return `<option value="0">All Years</option>` + years.map(y => `<option value="${Number(y)}"${y === chosen ? ' selected' : ''}>${Number(y)}</option>`).join('');
+}
 // A scatter of its latest filing's grants (Oct 28 2026, Will and BBEC: "repeat awardees in one color and first time
 // awardees in another"): one dot per grant along a dollar scale (log, since a funder's grants run from hundreds to
 // millions), first-time grantees light green above, repeat grantees dark green below, each group's median marked; a dot
@@ -3507,20 +3520,28 @@ function grantScatter(r, big) {
     (ring ? ` A dot ringed in black (${nHere}) went to an organization in your county.` : nHere ? ` Most of them (${nHere} of ${pts.length}) went to organizations in your county.` : '') + (r.known ? '' : ' Its two filings before this one are not on file, so first-time and repeat grantees cannot be told apart.') + '</p>';
 }
 async function loadGrantees(id, scope, q, offset) {
-  GP = Object.assign(GP, {id, scope, q});
+  GP = Object.assign(GP, {id, scope, q, year: GP.id === id ? GP.year : 0});            // another funder opens on every year
   let url = '/api/nonprofit/' + (MODE === 'account' ? '' : 'preview/') + (LISTING && LISTING.onFile ? 'funder/' : 'listing/') + encodeURIComponent(id) + '/grantees?scope=' + encodeURIComponent(scope) +
-    '&q=' + encodeURIComponent(q) + '&offset=' + offset;
+    '&q=' + encodeURIComponent(q) + '&offset=' + offset + (GP.year ? '&year=' + GP.year : '');
+  const asked = GP.year;
   if (MODE !== 'account') { const p = currentProfile(); url += '&zip=' + encodeURIComponent(p.zip_code || '') + '&state=' + encodeURIComponent(p.state || ''); }
   let r;
   try { r = await apiFetch(url); }
   catch (e) { const t = document.getElementById('gpRows'); if (t) t.innerHTML = `<tr><td colspan="5">The grantee list could not be loaded: ${escHtml(e.message)}</td></tr>`; return; }
-  if (GP.id !== id || !document.getElementById('gpRows')) return;            // another listing was opened meanwhile
+  if (GP.id !== id || GP.year !== asked || !document.getElementById('gpRows')) return;   // another listing or year was chosen meanwhile
   GP.rows = offset ? GP.rows.concat(r.rows) : r.rows;
   document.getElementById('gpScopes').innerHTML = r.scopes.map(s => `<button type="button" class="btn ghost sm ${s.scope === r.scope ? 'on' : ''}" onclick="loadGrantees('${id}', '${s.scope}', document.getElementById('gpSearch').value, 0)">${escHtml(s.label)} (${s.count.toLocaleString()})</button>`).join('');
   GP.scope = r.scope;
   document.getElementById('gpRows').innerHTML = GP.rows.length ? GP.rows.map(g => `<tr><td>${escHtml(titleCase(g.recipient_name))}</td><td>${g.tax_year}</td><td>${escHtml(titleCase(g.city))}${g.state && r.scope === 'all' ? ', ' + escHtml(g.state) : ''}</td><td class="num">${money(g.amount)}</td><td>${escHtml(sentenceCase(grantPurpose(g.purpose)))}</td></tr>`).join('')
     : `<tr><td colspan="5">${r.q ? 'No grants match that search here.' : 'No grants here in its filings on file.'}</td></tr>`;
   document.getElementById('gpMore').innerHTML = r.more ? `<button type="button" class="btn ghost sm" onclick="loadGrantees('${id}', GP.scope, GP.q, ${GP.rows.length})">Show More (${(r.total - GP.rows.length).toLocaleString()} more)</button>` : '';
+  const years = r.years || [], pick = document.getElementById('gpYear'), note = document.getElementById('gpNote');
+  document.getElementById('gpYearWrap').style.display = years.length > 1 ? '' : 'none';
+  pick.innerHTML = yearOptions(years, r.year);
+  pick.onchange = () => { GP.year = Number(pick.value); loadGrantees(id, GP.scope, document.getElementById('gpSearch').value.trim(), 0); };
+  note.style.display = r.source && r.source.community ? '' : 'none';
+  note.textContent = COMMUNITY_TOTALS;
+  document.getElementById('gpSource').textContent = grantSource(r.source);
   const search = document.getElementById('gpSearch');
   if (!search.dataset.wired) {
     search.dataset.wired = '1';
