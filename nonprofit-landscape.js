@@ -51,6 +51,24 @@ function givingChangeHtml(g, period) {
   return `<span title="${escHtml(changeWords(g))}" data-tip="${escHtml(changeWords(g))}" style="white-space:nowrap">${mark}${Math.abs(g.pct).toLocaleString('en-US')}%</span>${own !== period ? ` <span style="white-space:nowrap">(${own})</span>` : ''}`;
 }
 
+// The county's giving counted three ways (Dec 28 2026, Will: yes to all three on the county pages): np_landscape
+// .three_totals, on both views; '' for a county built before them. The largest recipient is named beside the community
+// total, so Suffolk's never stands without the Museum of Science's.
+function threeTotalsHtml(L) {
+  const x = L.three_totals; if (!x) return '';
+  const big = x.community.largest;
+  // Lines, not a table: on a phone a table's dollar column scrolled out of sight.
+  const row = (label, t, words) => `<div style="border-top:1px solid var(--border,var(--line));padding:10px 0">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;font-size:17px"><b>${label}</b><b style="font-variant-numeric:tabular-nums">${money(t.dollars)}</b></div>
+      <div style="font-size:15px;color:var(--ink)">${words} ${t.grantees.toLocaleString()} organizations.</div></div>`;
+  return `<div class="card"><h2>Three Ways To Count The Giving</h2>
+    <p class="lead">Each figure is at least what was given, because filings for the latest years are still coming in.</p>
+    ${row('All Giving', x.all, `Every grant to organizations in ${escHtml(L.county)}.`)}
+    ${row('Without Groups That Pass Money On', x.direct, 'Leaves out United Ways, donor-advised funds and other grantmakers, which give the money to someone else.')}
+    ${row('Community Organizations', x.community, 'Also leaves out colleges, private schools, hospitals, companies and most very large institutions.' + (big ? ` ${escHtml(big.name)} received the most, ${money(big.dollars)}.` : ''))}
+    </div>`;
+}
+
 function drawLandscape() {
   const L = LAND; if (!L) return;
   const t = L.totals, subj = LAND_SUBJECT;
@@ -84,6 +102,7 @@ function drawLandscape() {
     </div>
     <p class="lead">Where the money comes from: <b>${pct(w.county, all)}</b> from funders based in ${escHtml(L.county)},
       <b>${pct(w.state, all)}</b> from elsewhere in ${escHtml(L.state)}, and <b>${pct(w.out_of_state, all)}</b> from out of state.</p>`);
+  h.push(threeTotalsHtml(L));
   h.push(`<div class="card fmap-card"><h2>Funding Map</h2><div id="lMap">${LMAP && LMAP_VIEW === LAND_VIEW ? '' : '<div class="empty">Loading the map…</div>'}</div></div>`);
   // The card names the county, never "here" (Dec 21 2026, Will: "where is here? ... it should be the name of the county").
   h.push(`<div class="card"><h2>${subj ? 'Funders Of ' + escHtml(subjLabel) : 'Top Funders'}</h2>

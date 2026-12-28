@@ -39,7 +39,7 @@ ok(/given in \$\{ch\.year\} than in \$\{ch\.prior_year\}/.test(html), 'the funde
 eq(givingChangeHtml(null), '', 'none: an empty cell, never 0%');
 ok(/givingChangeHtml\(f\.giving_change, period\)/.test(land), 'the Top Funders table shows it');
 ok(/givingChangeOf\(p\.by_year\)/.test(html), 'the funder page shows it in At A Glance');
-ok(/nonprofit-landscape\.js\?v=2026-12-21a/.test(html), 'the landscape script\'s version tag was bumped');
+ok(/nonprofit-landscape\.js\?v=2026-12-28a/.test(html), 'the landscape script\'s version tag was bumped');
 // The card names the county, never "here" (Dec 21 2026, Will: "it should be the name of the county").
 ok(!/funders here|organizations here|Dollars Here|Based Here|stays here|Gives here/.test(land), 'the Top Funders card never says "here"');
 ok(land.includes('funders that gave the most to') && land.includes('<th class="num">Dollars In ${escHtml(L.county)}</th>'), 'it names the county instead');

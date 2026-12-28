@@ -40,4 +40,15 @@ for (const view of ['community', 'all']) {
      `the ${view} view links to the Library instead of its own search`);
   ok(data[view].funders.length <= 50, `the ${view} view lists ${data[view].funders.length} funders (50 at most)`);
 }
+// Dec 28 2026: all three totals on both views, the largest community recipient named; nothing for a county without them.
+const three = {all: {dollars: 300, grants: 3, grantees: 3}, direct: {dollars: 200, grants: 2, grantees: 2},
+  community: {dollars: 100, grants: 1, grantees: 1, largest: {name: 'Museum & Science', dollars: 60}}};
+for (const view of ['community', 'all']) {
+  vm.runInContext(`LAND = ${JSON.stringify({...data[view], three_totals: three})}; LAND_VIEW = '${view}'; drawLandscape()`, ctx);
+  const b = el('lBody').innerHTML, at = ['All Giving', 'Without Groups That Pass Money On', 'Community Organizations</b>'].map(w => b.indexOf(w));
+  ok(at.every((i, n) => i > 0 && (!n || i > at[n - 1])) && ['$300', '$200', '$100'].every(d => b.includes(`tabular-nums">${d}</b>`)), `the ${view} view shows the three totals in order`);
+  ok(b.includes('Museum &amp; Science received the most, $60'), `the ${view} view names the largest community recipient`);
+}
+vm.runInContext(`LAND = ${JSON.stringify({...data.all, three_totals: undefined})}; drawLandscape()`, ctx);
+ok(!el('lBody').innerHTML.includes('Three Ways To Count'), 'a county built before the three totals shows no empty card');
 console.log(fails ? fails + ' FAILED' : 'all passed'); process.exit(fails ? 1 : 0);

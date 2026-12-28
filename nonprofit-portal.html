@@ -327,6 +327,7 @@ input.fp-amt:not([type]){width:130px;margin:0;text-align:right;min-height:40px;p
 .gp-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:6px 0 8px}
 .gp-tile{border:1px solid var(--border);border-radius:8px;padding:10px 12px;background:var(--cream)}
 .gp-tile b{display:block;font-family:'Fraunces',serif;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+@media (max-width:480px){.gp-tile b{font-size:17px}}   /* Dec 28 2026: Suffolk's billions ran out of their tile on a phone */
 .gp-tile span{font-size:14px;color:var(--ink)}
 .gp-legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;margin:8px 0 4px}
 .gp-legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
@@ -4320,7 +4321,7 @@ document.getElementById('pwIn').addEventListener('keydown', e => { if (e.key ===
 <script src="/nonprofit-autosave.js?v=2026-12-17"></script>
 <script src="/nonprofit-upload.js?v=2026-12-17"></script>
 <script src="/nonprofit-drafting.js?v=2026-12-17b"></script>
-<script src="/nonprofit-landscape.js?v=2026-12-21a"></script>
+<script src="/nonprofit-landscape.js?v=2026-12-28a"></script>
 <script src="/nonprofit-funding-plan.js?v=2026-11-11b"></script>
 <script src="/nonprofit-tracker-history.js?v=2026-10-22"></script>
 <script src="/nonprofit-bell.js?v=2026-11-11a"></script>
