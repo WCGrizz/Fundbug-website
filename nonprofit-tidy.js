@@ -66,7 +66,28 @@
     return !!l && LEFTOVER.some(([re, most]) => l.length <= most && re.test(l));
   }
 
-  const api = {tidyLinks, siteLeftover};
+  // A passage whose words all sit inside a longer one of the same listing (Dec 29 2026, Will: "yes to all"): out when the
+  // longer one has the same label, or when the short one is in the folded "More From Its Pages". A short passage under its
+  // own label stays when its words are only in another label's longer text, or a folded one, which is harder to find. So
+  // does one with a link the longer text does not have. The longer one takes the short one's place when that came first.
+  const LINKED = /https?:\/\/[^\s)"\]]+/g;
+  function dropRepeats(secs, words) {
+    const all = secs.map(sec => ({sec, w: ' ' + words(sec.text) + ' ', folded: /more from its pages/i.test(sec.group || '')}));
+    const gone = new Set();
+    all.forEach((a, i) => {
+      if (a.w.length < 122) return;
+      const links = String(a.sec.text || '').match(LINKED) || [];
+      const j = all.findIndex((b, n) => n !== i && !gone.has(n) && b.w.length > a.w.length && b.w.includes(a.w)
+        && (b.sec.label === a.sec.label && b.folded === a.folded || a.folded) && links.every(u => String(b.sec.text || '').includes(u)));
+      if (j < 0) return;
+      gone.add(i);
+      if (i < j && all[j].folded === a.folded) all[j].at = Math.min(all[j].at === undefined ? j : all[j].at, i);
+    });
+    return all.map((a, i) => ({...a, i, at: a.at === undefined ? i : a.at})).filter(a => !gone.has(a.i))
+      .sort((a, b) => a.at - b.at || a.i - b.i).map(a => a.sec);
+  }
+
+  const api = {tidyLinks, siteLeftover, dropRepeats};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   Object.assign(root, api);
 })(typeof window !== 'undefined' ? window : globalThis);

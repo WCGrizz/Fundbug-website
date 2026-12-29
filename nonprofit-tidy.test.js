@@ -1,7 +1,7 @@
 // Broken links and a site's own furniture, out of what a member reads (Dec 28 2026; nonprofit-tidy.js). Every case is a
 // real one from a live listing. Runs without a browser:  node nonprofit-tidy.test.js [portal file]
 const fs = require('fs'), vm = require('vm');
-const {tidyLinks, siteLeftover} = require('./nonprofit-tidy.js');
+const {tidyLinks, siteLeftover, dropRepeats} = require('./nonprofit-tidy.js');
 const html = fs.readFileSync(process.argv[2] || __dirname + '/nonprofit-portal.html', 'utf8');
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 const is = (got, want, m) => { ok(got === want, m); if (got !== want) console.log('   got  ' + JSON.stringify(got) + '\n   want ' + JSON.stringify(want)); };
@@ -58,4 +58,21 @@ ok(!plain(long + '\n[Our grants to date (opens in a new tab)](https://x.org/gran
 is(plain(long + '\n*\n•\n##\n* <\n* [\n2)'), long, 'bullets, a heading mark and a last number with nothing after them are out');
 is(plain('1. Write to us first.\n2. Send the form.'), '1. Write to us first.\n2. Send the form.', 'numbers with words stay');
 ok(html.indexOf('/nonprofit-tidy.js?v=') > 0 && html.indexOf('/nonprofit-tidy.js?v=') < html.indexOf('function cleanSectionHtml'), 'the page loads it before it is needed');
+
+// A short passage inside a longer one (Dec 29 2026).
+const say = t => t.toLowerCase().replace(/\W+/g, ' ').trim();
+const shortT = 'Grant requests must be submitted on our current online application form, with your budget and your last two audits, before the first of December each year.';
+const longT = 'About applying. ' + shortT + ' Questions go to our office by phone.';
+const sec = (label, text, group = 'Application Guidelines') => ({label, text, group}), FOLD = 'More From Its Pages';
+const left = (...secs) => dropRepeats(secs, say).map(x => x.label + ':' + (x.text === longT ? 'long' : x.text === shortT ? 'short' : 'other')).join(' ');
+is(left(sec('How To Apply', longT), sec('How To Apply', shortT)), 'How To Apply:long', 'a passage inside a longer one with its label is out');
+is(left(sec('How To Apply', shortT), sec('How To Apply', 'Call us first.'), sec('How To Apply', longT)), 'How To Apply:long How To Apply:other', 'the longer one takes its place');
+is(left(sec('How To Apply', shortT), sec('Eligibility', longT)), 'How To Apply:short Eligibility:long', 'under another label both stay');
+is(left(sec('How To Apply', shortT), sec('Other', longT, FOLD)), 'How To Apply:short Other:long', 'an open passage is never hidden for a folded one');
+is(left(sec('How To Apply', longT), sec('Other', shortT, FOLD)), 'How To Apply:long', 'a folded one inside an open one is out');
+is(left(sec('Other', shortT, FOLD), sec('Past Awards', longT, FOLD)), 'Past Awards:long', 'and inside another folded one');
+is(dropRepeats([sec('How To Apply', 'Call us first.'), sec('How To Apply', 'Please write. Call us first.')], say).length, 2, 'a line or two is left alone');
+is(dropRepeats([sec('How To Apply', shortT + ' '), sec('How To Apply', shortT)], say).length, 2, 'the same length is not inside (the page drops an exact repeat itself)');
+is(dropRepeats([sec('How To Apply', longT), sec('How To Apply', shortT.replace('form', '[form](https://x.org/form)'))], t => say(t.replace(/\]\([^)]*\)/g, ''))).length, 2, 'one with a link the longer text lacks stays');
+ok(/of dropRepeats\(\(L\.sections[^\n]*!again\(x\)\), norm\)\)/.test(html), 'the listing page uses it');
 process.exit(fails ? 1 : 0);
