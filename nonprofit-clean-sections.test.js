@@ -8,8 +8,8 @@ const grab = re => { const m = html.match(re); return m ? m[0] : ''; };
 const fn = n => grab(new RegExp('function ' + n + '\\([\\s\\S]*?\\n\\}'));
 const src = [fn('escHtml').split('\n')[0], grab(/const STATE_CODES = .*/), grab(/const STATE_NAMES = \[[\s\S]*?\];/), grab(/function mostlyCaps.*/),
   fn('filingCase'), grab(/const NOT_PLACES = [\s\S]*?\]\);/), grab(/const REGIONS = .*/), 'let NAME_WORDS = [];',
-  grab(/const SITE_JUNK_RE = .*/), fn('plainMarks'), grab(/const H = .*/), fn('cleanSectionHtml')].join('\n');
-const ctx = {}; vm.createContext(ctx); vm.runInContext(src + '\n;globalThis.f = cleanSectionHtml;', ctx);
+  grab(/const SITE_JUNK_RE = .*/), fn('plainMarks'), grab(/const H = .*/), grab(/const ONLY_LINK = .*/), fn('cleanSectionHtml')].join('\n');
+const ctx = {...require('./nonprofit-tidy.js')}; vm.createContext(ctx); vm.runInContext(src + '\n;globalThis.f = cleanSectionHtml;', ctx);
 const clean = t => ctx.f(t);
 const plain = t => clean(t).replace(/<[^>]+>/g, '');
 const long = 'The foundation makes grants to organizations working in education and the arts across the region.';
