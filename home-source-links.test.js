@@ -5,7 +5,7 @@ const fs = require('fs');
 const vm = require('vm');
 let fails = 0;
 const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
-const html = fs.readFileSync(__dirname + '/index.html', 'utf8');
+const html = fs.readFileSync(__dirname + '/business.html', 'utf8');
 const start = html.indexOf('/* ── Referral links (Sept 29 2026)');
 const code = html.slice(start, html.indexOf('</script>', start));
 

@@ -787,7 +787,7 @@ nav{background:var(--ink);padding:0 32px;height:60px;display:flex;align-items:ce
 
 <!-- LOGIN -->
 <div id="loginWrap" class="login-wrap">
-  <a class="login-brand" href="https://fundbug.net"><img src="/fundbug_logo.png" alt="FundBug"><span>FundBug</span></a>
+  <a class="login-brand" href="https://fundbug.net/business"><img src="/fundbug_logo.png" alt="FundBug"><span>FundBug</span></a>
   <div class="login-card">
     <div class="login-logo" style="text-align:center;">FundBug</div>
     <div class="login-sub" style="text-align:center;">Subscriber Portal</div>
@@ -819,7 +819,7 @@ nav{background:var(--ink);padding:0 32px;height:60px;display:flex;align-items:ce
 
 <!-- A TEAMMATE'S OWN PASSWORD (Nov 12 2026, see askNewPassword) -->
 <div id="newPwWrap" class="login-wrap" style="display:none">
-  <a class="login-brand" href="https://fundbug.net"><img src="/fundbug_logo.png" alt="FundBug"><span>FundBug</span></a>
+  <a class="login-brand" href="https://fundbug.net/business"><img src="/fundbug_logo.png" alt="FundBug"><span>FundBug</span></a>
   <div class="login-card">
     <div class="login-logo" style="text-align:center;">FundBug</div>
     <p class="login-note" style="font-size:15px;margin:10px 0 18px">Create your password to finish joining the team. You'll sign in with your email and this password.</p>
@@ -832,7 +832,7 @@ nav{background:var(--ink);padding:0 32px;height:60px;display:flex;align-items:ce
 
 <!-- EMAIL LINK: waits for a person's click (see waitForClick) -->
 <div id="linkWrap" class="login-wrap" style="display:none">
-  <a class="login-brand" href="https://fundbug.net"><img src="/fundbug_logo.png" alt="FundBug"><span>FundBug</span></a>
+  <a class="login-brand" href="https://fundbug.net/business"><img src="/fundbug_logo.png" alt="FundBug"><span>FundBug</span></a>
   <div class="login-card">
     <div class="login-logo" style="text-align:center;">FundBug</div>
     <p id="linkSub" style="font-family:'Jost',sans-serif;font-size:15px;line-height:1.5;color:#1a1a14;text-align:center;margin:10px 0 20px"></p>
@@ -842,7 +842,7 @@ nav{background:var(--ink);padding:0 32px;height:60px;display:flex;align-items:ce
 
 <!-- FORGOT PASSWORD -->
 <div id="forgotWrap" class="login-wrap" style="display:none">
-  <a class="login-brand" href="https://fundbug.net"><img src="/fundbug_logo.png" alt="FundBug"><span>FundBug</span></a>
+  <a class="login-brand" href="https://fundbug.net/business"><img src="/fundbug_logo.png" alt="FundBug"><span>FundBug</span></a>
   <div class="login-card">
     <div class="login-logo">FundBug</div>
     <div class="login-sub">Set your password</div>
@@ -863,7 +863,7 @@ nav{background:var(--ink);padding:0 32px;height:60px;display:flex;align-items:ce
 
 <!-- RESEND VERIFICATION -->
 <div id="resendVerifyWrap" class="login-wrap" style="display:none">
-  <a class="login-brand" href="https://fundbug.net"><img src="/fundbug_logo.png" alt="FundBug"><span>FundBug</span></a>
+  <a class="login-brand" href="https://fundbug.net/business"><img src="/fundbug_logo.png" alt="FundBug"><span>FundBug</span></a>
   <div class="login-card">
     <div class="login-logo">FundBug</div>
     <div class="login-sub">Resend verification email</div>
@@ -885,7 +885,7 @@ nav{background:var(--ink);padding:0 32px;height:60px;display:flex;align-items:ce
 <!-- APP -->
 <div id="app">
   <nav>
-    <a href="/" class="nav-logo" aria-label="FundBug home"><img src="/fundbug_logo.png" alt="FundBug" height="32" style="display:block;"></a>
+    <a href="/business" class="nav-logo" aria-label="FundBug home"><img src="/fundbug_logo.png" alt="FundBug" height="32" style="display:block;"></a>
     <div class="nav-right">
       <span class="nav-user" id="navUser"></span>
       <button class="nav-signout" onclick="doLogout()">Sign out</button>
@@ -2453,7 +2453,7 @@ function deleteAccount() {
       localStorage.removeItem('fb_token');
       localStorage.removeItem('fb_sub');
       alert('Your account has been deleted. Thank you for trying FundBug.');
-      window.location.href = 'https://fundbug.net';
+      window.location.href = 'https://fundbug.net/business';
     })
     .catch(e => alert('Error: ' + e.message));
 }

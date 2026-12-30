@@ -1,3 +1,7 @@
+# The homepage is the nonprofit page (Dec 30 2026, Will: "i want the webspage to default to the nonprofit side"). The
+# small business page is /business. To undo: delete these two lines and rename business.html back to index.html.
+/ /nonprofits 200
+/index.html / 301
 # The nonprofit portal's pages (Nov 10 2026): every address under /nonprofit/ is the portal page, which shows the page
 # the address names (nonprofit-portal.html, NAV). /nonprofit-portal itself still works for links already sent.
 /nonprofit /nonprofit-portal 200

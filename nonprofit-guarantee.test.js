@@ -27,5 +27,5 @@ const line = (plan.match(/<p class="lead" id="paysLine">.*?<\/p>/) || [''])[0];
 ok(/at least five/.test(line) && /first paid year/.test(line) && /from funders in your digests/.test(line) && /href="\/terms#guarantee" target="_blank"/.test(line),
   'the signup page says it beside the card with its conditions, inside the plan card a free-access code hides');
 ok(!/Pays For Itself/.test(rd('signup.html')), 'not on the business signup');
-ok(!/Pays For Itself/.test(rd('index.html')), 'nonprofits only: not on the business page');
+ok(!/Pays For Itself/.test(rd('business.html')), 'nonprofits only: not on the business page');
 process.exit(fails ? 1 : 0);

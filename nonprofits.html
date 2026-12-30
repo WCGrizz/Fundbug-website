@@ -3,6 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>
+/* This page is the homepage since Dec 30 2026 (Will: "i want the webspage to default to the nonprofit side"); the
+   small business page moved to /business. A link to fundbug.net itself that names a partner, a referral or a campaign
+   was made for the business page (nonprofit links name /nonprofits), so it still opens there, with its credit. */
+(function () {
+  if (window.location.pathname !== '/') return;
+  var q = new URLSearchParams(window.location.search);
+  if (['ref', 'src', 'utm_source', 'utm_campaign'].some(function (k) { return q.get(k); }))
+    window.location.replace('/business' + window.location.search + window.location.hash);
+})();
+</script>
 <title>FundBug For Nonprofits: Grants And Funders Matched To Your Organization</title>
 <meta name="description" content="A twice-monthly digest of grant programs and foundations matched to your nonprofit, with funder pages built from IRS filings. 14-day free trial.">
 <link rel="canonical" href="https://fundbug.net/nonprofits">
@@ -436,7 +447,7 @@ nav { top: 0; }
 
 <div class="aud-switch" role="navigation" aria-label="Audience">
   <span class="aud-label">FundBug For</span>
-  <div class="aud-toggle"><a href="/">Small Businesses</a><span aria-current="page">Nonprofits</span></div>
+  <div class="aud-toggle"><a href="/business">Small Businesses</a><span aria-current="page">Nonprofits</span></div>
 </div>
 
 <nav>
@@ -463,7 +474,7 @@ nav { top: 0; }
     <a href="#faq" onclick="closeMenu()">FAQ</a>
     <a href="/about" onclick="closeMenu()">About</a>
     <a href="/nonprofit-portal" onclick="closeMenu()">Sign In</a>
-    <a href="/" onclick="closeMenu()">For Businesses</a>
+    <a href="/business" onclick="closeMenu()">For Businesses</a>
     <a class="btn-primary mobile-menu-cta" data-trial="/nonprofit-signup" href="/nonprofit-signup">Start Your Free Trial</a>
   </div>
 </nav>
@@ -864,7 +875,7 @@ Deadlines: March 1 and September 1 (as filed for 2024)</p>
         <li><a href="#how">How It Works</a></li>
         <li><a href="#pricing">Pricing</a></li>
         <li><a href="/nonprofit-portal">Sign In</a></li>
-        <li><a href="/">For Businesses</a></li>
+        <li><a href="/business">For Businesses</a></li>
       </ul>
     </div>
     <div>
